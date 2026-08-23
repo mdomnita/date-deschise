@@ -9,7 +9,7 @@ This project is actively developed using multiple AI tools (Claude Code, Cursor,
 
 ## 2. Technical Stack Boundaries (date-deschise)
 - This is a decoupled frontend repository utilizing **React, Vite, and Tailwind CSS**.
-- The API is an external, online service (CAEN API). Do not attempt to run Python or write backend logic within this repository scope.
+- The API is an external, online service at `caen-api.ro` — despite the name, it now also serves company/financial (ONRC/ANAF), postal code, and public holiday data, not just CAEN. Do not attempt to run Python or write backend logic within this repository scope.
 - State management relies on standard React hooks (`useState`, `useContext`). Do not introduce third-party state managers (Redux, Zustand) without confirmation.
 
 ## 3. Communication & State

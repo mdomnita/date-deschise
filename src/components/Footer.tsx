@@ -27,6 +27,10 @@ export function Footer() {
             susține proiectul
           </a>
         </p>
+        <p className="mx-auto mt-4 max-w-2xl text-xs italic text-gray-400" lang="en">
+          English: free lookup tools and APIs for Romanian public data — companies (ONRC) and financials,
+          CAEN/SIRUTA codes, BNR exchange rates, postal codes, and public holidays.
+        </p>
       </div>
 
       <div className="mx-auto grid max-w-4xl gap-8 sm:grid-cols-3">

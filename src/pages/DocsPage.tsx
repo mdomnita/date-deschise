@@ -853,6 +853,11 @@ const data = await res.json();`
 
 const FIRME_LOOKUP_CURL = `curl "https://caen-api.ro/api/companii/1590082"`
 
+const FIRME_FINANCIAR_FETCH = `const res = await fetch('https://caen-api.ro/api/companii/1590082/financiar?an_start=2021&an_end=2025');
+const data = await res.json();`
+
+const FIRME_FINANCIAR_CURL = `curl "https://caen-api.ro/api/companii/1590082/financiar?an_start=2021&an_end=2025"`
+
 const FIRME_BILANT_FETCH = `const res = await fetch('https://caen-api.ro/api/companii/1590082/bilant?ani=2022&ani=2023');
 const data = await res.json();`
 
@@ -893,6 +898,20 @@ const FIRME_LOOKUP_RESPONSE = `{
   "address_extra": null,
   "website": "https://www.omvpetrom.com",
   "parent_company_country": "Austria"
+}`
+
+const FIRME_FINANCIAR_RESPONSE = `{
+  "cui": 1590082,
+  "name": "OMV PETROM SA",
+  "fields": ["cifra_afaceri", "profit_net", "..."],
+  "years": [
+    {
+      "an": 2025,
+      "sursa": "bl_bs_sl",
+      "caen": "620",
+      "values": { "cifra_afaceri": 25123456789, "profit_net": 3456789012, "...": null }
+    }
+  ]
 }`
 
 const FIRME_BILANT_RESPONSE = `{
@@ -975,14 +994,47 @@ function FirmeDocsSection() {
         <hr className="border-gray-100" />
 
         <div>
-          <EndpointHeader method="GET" path="/companii/{cui}/bilant" accent="blue" />
+          <EndpointHeader method="GET" path="/companii/{cui}/financiar" accent="blue" />
           <p className="mb-5 text-gray-600">
-            Returnează indicatorii financiari din bilanțul depus, pentru unul sau mai mulți ani.
+            Returnează indicatorii financiari anuali importați în baza de date, distincți de <code className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700">/bilant</code> (care interoghează live webservice-ul ANAF). Implicit: doar ultimul an pentru care există date.
           </p>
           <SectionLabel label="Parametri" />
           <ParamsTable>
             <ParamRow name="cui" type="integer" required description="Codul unic de identificare al firmei." />
-            <ParamRow name="ani" type="integer[]" required={false} description="Anii pentru care se cer indicatorii (parametru repetabil, ex: ani=2022&ani=2023). Implicit toți anii disponibili." />
+            <ParamRow name="ani" type="integer[]" required={false} description="Anii de returnat (parametru repetabil, ex: ani=2022&ani=2023). Dacă e prezent, ignoră an_start/an_end." />
+            <ParamRow name="an_start" type="integer" required={false} description="Începutul intervalului de ani (ignorat dacă ani este dat)." />
+            <ParamRow name="an_end" type="integer" required={false} description="Sfârșitul intervalului de ani (ignorat dacă ani este dat)." />
+            <ParamRow name="campuri" type="string[]" required={false} description="Câmpurile financiare de returnat (parametru repetabil, ex: campuri=cifra_afaceri). Implicit toate: cifra_afaceri, venituri_totale, cheltuieli_totale, profit_brut, profit_net, capitaluri_total, capital_social, active_imobilizate_total, active_circulante_total, stocuri, creante, casa_conturi, datorii, provizioane, patrimoniul_public, patrimoniul_regiei, numar_salariati." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={FIRME_FINANCIAR_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={FIRME_FINANCIAR_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={FIRME_FINANCIAR_RESPONSE} language="json" />
+          <p className="mt-3 text-sm text-gray-500">
+            Returnează <code className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700">404</code> dacă firma nu are date financiare stocate — în acest caz, folosește <code className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700">/bilant</code> ca alternativă live.
+          </p>
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/companii/{cui}/bilant" accent="blue" />
+          <p className="mb-5 text-gray-600">
+            Interoghează live webservice-ul ANAF pentru indicatorii financiari din bilanțul depus, pentru unul sau mai mulți ani. Mai lent decât <code className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700">/financiar</code> — util ca alternativă atunci când firma nu are date stocate. Ruta <code className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700">/companii/{'{cui}'}/bilant/ultimul-an</code> este echivalentă cu a nu trimite parametrul <code className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700">ani</code>.
+          </p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="cui" type="integer" required description="Codul unic de identificare al firmei." />
+            <ParamRow name="ani" type="integer[]" required={false} description="Anii pentru care se cer indicatorii (parametru repetabil, ex: ani=2022&ani=2023). Implicit doar ultimul an disponibil." />
           </ParamsTable>
           <SectionLabel label="Exemple" />
           <div className="space-y-3">

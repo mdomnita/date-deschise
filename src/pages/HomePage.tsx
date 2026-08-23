@@ -312,7 +312,7 @@ export function HomePage() {
             Date Deschise România
           </h1>
           <p id="home-subtitle" className="text-lg text-gray-500">
-            API-uri gratuite cu date publice din România
+            Tot ce ai nevoie despre companii, coduri și date publice din România, într-un singur loc
           </p>
         </div>
       </section>

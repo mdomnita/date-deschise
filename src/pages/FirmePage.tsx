@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useRef, useEffect } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { searchCompanii, getCompanie } from '../services/firmeApi'
 import { CompanyMap } from '../components/CompanyMap'
 import type { CompanyOut, CompanySearchItem } from '../types/firme'
@@ -135,8 +135,12 @@ function CompanyDetail({ company }: { company: CompanyOut }) {
 }
 
 export function FirmePage() {
-  const [mode, setMode] = useState<SearchMode>('name')
-  const [query, setQuery] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const initialMode: SearchMode = searchParams.get('mod') === 'cui' ? 'cui' : 'name'
+  const initialQuery = searchParams.get('q') ?? ''
+
+  const [mode, setMode] = useState<SearchMode>(initialMode)
+  const [query, setQuery] = useState(initialQuery)
   const [company, setCompany] = useState<CompanyOut | null>(null)
   const [results, setResults] = useState<CompanySearchItem[]>([])
   const [notFound, setNotFound] = useState(false)
@@ -151,13 +155,10 @@ export function FirmePage() {
     setResults([])
     setNotFound(false)
     setError(null)
+    setSearchParams({})
   }
 
-  async function handleSearch(e: React.FormEvent) {
-    e.preventDefault()
-    const q = query.trim()
-    if (!q) return
-
+  async function runSearch(q: string, searchMode: SearchMode) {
     abortRef.current?.abort()
     abortRef.current = new AbortController()
 
@@ -168,7 +169,7 @@ export function FirmePage() {
     setNotFound(false)
 
     try {
-      if (mode === 'cui') {
+      if (searchMode === 'cui') {
         const data = await getCompanie(q)
         setCompany(data)
       } else {
@@ -181,7 +182,7 @@ export function FirmePage() {
       }
     } catch (err) {
       if (err instanceof Error && err.name !== 'AbortError') {
-        if (mode === 'cui') {
+        if (searchMode === 'cui') {
           setError('Firma cu acest CUI nu a fost găsită sau a apărut o eroare.')
         } else {
           setError('A apărut o eroare la căutare. Încearcă din nou.')
@@ -190,6 +191,22 @@ export function FirmePage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  useEffect(() => {
+    if (initialQuery.trim()) {
+      void runSearch(initialQuery.trim(), initialMode)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault()
+    const q = query.trim()
+    if (!q) return
+
+    setSearchParams(mode === 'cui' ? { q, mod: 'cui' } : { q })
+    void runSearch(q, mode)
   }
 
   async function handleSelectResult(cui: number) {

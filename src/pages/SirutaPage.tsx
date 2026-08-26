@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { SirutaSearchBar, type SirutaSuggestionItem } from '../components/SirutaSearchBar'
 import { SirutaResultsList } from '../components/SirutaResultsList'
 import { SirutaResultCard } from '../components/SirutaResultCard'
@@ -11,11 +12,16 @@ const MAX_SUGGESTIONS = 8
 const MAX_FAV_SUGGESTIONS = 5
 
 export function SirutaPage() {
-  const [query, setQuery] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
   const [showFavorites, setShowFavorites] = useState(true)
   const { results, total, loading, error } = useSirutaSearch(query)
   const { favorites, isFavorite, toggleFavorite } = useSirutaFavorites()
   const isSearchActive = query.trim().length >= 2
+
+  useEffect(() => {
+    setSearchParams(query ? { q: query } : {}, { replace: true })
+  }, [query, setSearchParams])
 
   const suggestions = useMemo<SirutaSuggestionItem[]>(() => {
     const trimmed = query.trim().toLowerCase()

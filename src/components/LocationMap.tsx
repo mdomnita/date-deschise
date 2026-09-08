@@ -29,6 +29,7 @@ export function LocationMap({ pins, loading, mapId, autoOpenPopup }: LocationMap
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const markersRef = useRef<maplibregl.Marker[]>([])
+  const apiKey = import.meta.env.VITE_MAP_API_KEY as string
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
@@ -41,10 +42,10 @@ export function LocationMap({ pins, loading, mapId, autoOpenPopup }: LocationMap
           carto: {
             type: 'raster',
             tiles: [
-              'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-              'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-              'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-              'https://d.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+              'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=' + apiKey,
+              'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=' + apiKey,
+              'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=' + apiKey,
+              'https://d.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=' + apiKey,
             ],
             tileSize: 256,
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
@@ -62,7 +63,7 @@ export function LocationMap({ pins, loading, mapId, autoOpenPopup }: LocationMap
       },
       center: [24.9668, 45.9432], // [lng, lat]
       zoom: 6,
-      attributionControl: false,
+      attributionControl: false
     })
 
     map.addControl(new maplibregl.AttributionControl({ compact: true }))

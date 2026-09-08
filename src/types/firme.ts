@@ -69,6 +69,18 @@ export const FINANCIAL_FIELD_LABELS: Record<string, string> = {
   numar_salariati: 'Număr mediu de salariați',
 }
 
+export interface CompanyCaenItem {
+  caen_code: string
+  is_principal: boolean
+  caen_version: string | null
+}
+
+export interface CompanyCaenResponse {
+  cui: number
+  principal: CompanyCaenItem | null
+  secundare: CompanyCaenItem[]
+}
+
 export interface CompanyOut {
   name: string
   cui: number

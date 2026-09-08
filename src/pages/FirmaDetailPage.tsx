@@ -1,8 +1,22 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { getCompanie } from '../services/firmeApi'
+import { getCompanie, getCompanieCaen } from '../services/firmeApi'
 import { CompanyMap } from '../components/CompanyMap'
-import type { CompanyOut } from '../types/firme'
+import type { CompanyOut, CompanyCaenItem, CompanyCaenResponse } from '../types/firme'
+
+function CaenCodeBadge({ item }: { item: CompanyCaenItem }) {
+  return (
+    <Link
+      to={`/caen?q=${encodeURIComponent(item.caen_code)}`}
+      className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 font-mono text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+    >
+      {item.caen_code}
+      {item.caen_version && (
+        <span className="font-sans font-normal text-blue-500">Rev. {item.caen_version}</span>
+      )}
+    </Link>
+  )
+}
 
 function DetailRow({ label, value }: { label: string; value: string | null | undefined }) {
   if (!value) return null
@@ -38,6 +52,7 @@ function buildAddress(c: CompanyOut): string | null {
 export function FirmaDetailPage() {
   const { cui } = useParams<{ cui: string }>()
   const [company, setCompany] = useState<CompanyOut | null>(null)
+  const [caen, setCaen] = useState<CompanyCaenResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -59,7 +74,18 @@ export function FirmaDetailPage() {
       }
     }
 
+    async function loadCaen() {
+      setCaen(null)
+      try {
+        const data = await getCompanieCaen(cuiValue)
+        if (!cancelled) setCaen(data)
+      } catch {
+        if (!cancelled) setCaen(null)
+      }
+    }
+
     void load()
+    void loadCaen()
     return () => { cancelled = true }
   }, [cui])
 
@@ -153,6 +179,31 @@ export function FirmaDetailPage() {
               <DetailRow label="Țara societate-mamă" value={company.parent_company_country} />
             </dl>
           </section>
+
+          {/* CAEN activity */}
+          {caen?.principal && (
+            <section id="firma-detail-caen" className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+              <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-gray-400">
+                Activitate CAEN
+              </h2>
+              <div className="space-y-3">
+                <div>
+                  <p className="mb-1.5 text-xs font-medium text-gray-400">Activitate principală</p>
+                  <CaenCodeBadge item={caen.principal} />
+                </div>
+                {caen.secundare.length > 0 && (
+                  <div>
+                    <p className="mb-1.5 text-xs font-medium text-gray-400">Activități secundare</p>
+                    <div className="flex flex-wrap gap-2">
+                      {caen.secundare.map(item => (
+                        <CaenCodeBadge key={item.caen_code} item={item} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
 
           {/* Address */}
           <section id="firma-detail-adresa" className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">

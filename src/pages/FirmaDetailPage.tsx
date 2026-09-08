@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { getCompanie, getCompanieCaen } from '../services/firmeApi'
 import { CompanyMap } from '../components/CompanyMap'
+import { CompanyRepresentatives } from '../components/CompanyRepresentatives'
 import type { CompanyOut, CompanyCaenItem, CompanyCaenResponse } from '../types/firme'
 
 function CaenCodeBadge({ item }: { item: CompanyCaenItem }) {
@@ -179,6 +180,12 @@ export function FirmaDetailPage() {
               <DetailRow label="Țara societate-mamă" value={company.parent_company_country} />
             </dl>
           </section>
+
+          <CompanyRepresentatives
+            key={company.cui}
+            cui={company.cui}
+            initialRepresentatives={company.representatives}
+          />
 
           {/* CAEN activity */}
           {caen?.principal && (

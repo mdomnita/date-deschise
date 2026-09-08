@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { searchCompanii, getCompanie, getCompanieCaen } from '../services/firmeApi'
 import { CompanyMap } from '../components/CompanyMap'
+import { CompanyRepresentatives } from '../components/CompanyRepresentatives'
 import type { CompanyOut, CompanySearchItem, CompanyCaenItem, CompanyCaenResponse } from '../types/firme'
 
 type SearchMode = 'name' | 'cui'
@@ -128,6 +129,13 @@ function CompanyDetail({ company }: { company: CompanyOut }) {
           <DetailRow label="Țara societate-mamă" value={company.parent_company_country} />
         </dl>
       </section>
+
+      <CompanyRepresentatives
+        key={company.cui}
+        cui={company.cui}
+        initialRepresentatives={company.representatives}
+        headingLevel="h3"
+      />
 
       {caen?.principal && (
         <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">

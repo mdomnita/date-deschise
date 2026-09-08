@@ -81,6 +81,16 @@ export interface CompanyCaenResponse {
   secundare: CompanyCaenItem[]
 }
 
+export interface CompanyRepresentative {
+  name: string
+  role: string | null
+}
+
+export interface CompanyRepresentativesResponse {
+  cui: number
+  representatives: CompanyRepresentative[]
+}
+
 export interface CompanyOut {
   name: string
   cui: number
@@ -104,4 +114,5 @@ export interface CompanyOut {
   parent_company_country: string | null
   latitude: number | null
   longitude: number | null
+  representatives?: CompanyRepresentative[]
 }

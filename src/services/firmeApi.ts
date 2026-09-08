@@ -1,4 +1,4 @@
-import type { CompanySearchResponse, CompanyOut, BilantResponse, CompanyFinancialsResponse, CompanyFinancialsData, CompanyCaenResponse } from '../types/firme'
+import type { CompanySearchResponse, CompanyOut, BilantResponse, CompanyFinancialsResponse, CompanyFinancialsData, CompanyCaenResponse, CompanyRepresentativesResponse } from '../types/firme'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL as string
 
@@ -16,6 +16,12 @@ export async function getCompanie(cui: number | string): Promise<CompanyOut> {
 
 export async function getCompanieCaen(cui: number | string): Promise<CompanyCaenResponse> {
   const res = await fetch(`${BASE_URL}/companii/${cui}/caen`)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json()
+}
+
+export async function getCompanyRepresentatives(cui: number | string): Promise<CompanyRepresentativesResponse> {
+  const res = await fetch(`${BASE_URL}/companii/${cui}/representatives`)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.json()
 }

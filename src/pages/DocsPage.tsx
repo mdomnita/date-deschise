@@ -103,6 +103,29 @@ const SCHIMB_CURS_RESPONSE = `{
   "curs_unitar": 5.0291
 }`
 
+const SCHIMB_ISTORIC_FETCH = `const res = await fetch('https://caen-api.ro/api/schimb/istoric/EUR?from=2026-06-01&to=2026-06-05');
+const data = await res.json();`
+
+const SCHIMB_ISTORIC_CURL = `curl "https://caen-api.ro/api/schimb/istoric/EUR?from=2026-06-01&to=2026-06-05"`
+
+const SCHIMB_PERECHE_FETCH = `const res = await fetch('https://caen-api.ro/api/schimb/pereche/EUR/USD/2026-06-03');
+const data = await res.json();`
+
+const SCHIMB_PERECHE_CURL = `curl "https://caen-api.ro/api/schimb/pereche/EUR/USD/2026-06-03"`
+
+const SCHIMB_ISTORIC_RESPONSE = `[
+  { "data": "2026-06-01", "curs": 5.021 },
+  { "data": "2026-06-02", "curs": 5.024 },
+  { "data": "2026-06-03", "curs": 5.029 }
+]`
+
+const SCHIMB_PERECHE_RESPONSE = `{
+  "data": "2026-06-03",
+  "sursa": "EUR",
+  "destinatie": "USD",
+  "curs": 1.07
+}`
+
 function SchimbDocsSection() {
   return (
     <section id="schimb">
@@ -183,6 +206,62 @@ function SchimbDocsSection() {
           </div>
           <SectionLabel label="Răspuns" />
           <CodeBlock code={SCHIMB_CURS_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/schimb/istoric/{valuta}" accent="amber" />
+          <p className="mb-5 text-gray-600">
+            Returnează seria istorică a cursului pentru o valută, într-un interval de date.
+          </p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="valuta" type="string" required description="Codul valutei, de regulă ISO 4217." />
+            <ParamRow name="from" type="string" required description="Data de început, format YYYY-MM-DD." />
+            <ParamRow name="to" type="string" required description="Data de sfârșit, format YYYY-MM-DD." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={SCHIMB_ISTORIC_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={SCHIMB_ISTORIC_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={SCHIMB_ISTORIC_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/schimb/pereche/{sursa}/{destinatie}/{data}" accent="amber" />
+          <p className="mb-5 text-gray-600">
+            Returnează cursul încrucișat între două valute, calculat prin RON.
+          </p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="sursa" type="string" required description="Valuta sursă, de exemplu EUR sau RON." />
+            <ParamRow name="destinatie" type="string" required description="Valuta destinație, de exemplu USD." />
+            <ParamRow name="data" type="string" required description="Data cerută, format YYYY-MM-DD." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={SCHIMB_PERECHE_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={SCHIMB_PERECHE_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={SCHIMB_PERECHE_RESPONSE} language="json" />
         </div>
 
         <hr className="border-gray-100" />
@@ -931,6 +1010,114 @@ const FIRME_BILANT_RESPONSE = `{
   "warning": null
 }`
 
+const FIRME_AUTOCOMPLETE_FETCH = `const res = await fetch('https://caen-api.ro/api/companii/autocomplete?q=omv&limit=5');
+const data = await res.json();`
+
+const FIRME_AUTOCOMPLETE_CURL = `curl "https://caen-api.ro/api/companii/autocomplete?q=omv&limit=5"`
+
+const FIRME_CAEN_FETCH = `const res = await fetch('https://caen-api.ro/api/companii/1590082/caen');
+const data = await res.json();`
+
+const FIRME_CAEN_CURL = `curl "https://caen-api.ro/api/companii/1590082/caen"`
+
+const FIRME_REPRESENTATIVES_FETCH = `const res = await fetch('https://caen-api.ro/api/companii/1590082/representatives');
+const data = await res.json();`
+
+const FIRME_REPRESENTATIVES_CURL = `curl "https://caen-api.ro/api/companii/1590082/representatives"`
+
+const FIRME_BILANT_ULTIMUL_AN_FETCH = `const res = await fetch('https://caen-api.ro/api/companii/1590082/bilant/ultimul-an');
+const data = await res.json();`
+
+const FIRME_BILANT_ULTIMUL_AN_CURL = `curl "https://caen-api.ro/api/companii/1590082/bilant/ultimul-an"`
+
+const FIRME_FINANCIARE_EVOLUTIE_FETCH = `const res = await fetch('https://caen-api.ro/api/companii/1590082/financiar/evolutie?camp=cifra_afaceri&ani=2022&ani=2023');
+const data = await res.json();`
+
+const FIRME_FINANCIARE_EVOLUTIE_CURL = `curl "https://caen-api.ro/api/companii/1590082/financiar/evolutie?camp=cifra_afaceri&ani=2022&ani=2023"`
+
+const FIRME_FINANCIARE_INDICATORI_FETCH = `const res = await fetch('https://caen-api.ro/api/companii/1590082/financiar/indicatori?ani=2022&ani=2023');
+const data = await res.json();`
+
+const FIRME_FINANCIARE_INDICATORI_CURL = `curl "https://caen-api.ro/api/companii/1590082/financiar/indicatori?ani=2022&ani=2023"`
+
+const FIRME_COMPARATIE_FETCH = `const res = await fetch('https://caen-api.ro/api/companii/comparatie?cui=1590082&cui=401120&an=2023');
+const data = await res.json();`
+
+const FIRME_COMPARATIE_CURL = `curl "https://caen-api.ro/api/companii/comparatie?cui=1590082&cui=401120&an=2023"`
+
+const FIRME_COORDONATE_FETCH = `const res = await fetch('https://caen-api.ro/api/companii/1590082/coordonate');
+const data = await res.json();`
+
+const FIRME_COORDONATE_CURL = `curl "https://caen-api.ro/api/companii/1590082/coordonate"`
+
+const FIRME_AUTOCOMPLETE_RESPONSE = `{
+  "results": [
+    { "name": "OMV PETROM SA", "cui": 1590082 }
+  ]
+}`
+
+const FIRME_CAEN_RESPONSE = `{
+  "cui": 1590082,
+  "principal": { "caen_code": "0620", "is_principal": true, "caen_version": "v3" },
+  "secundare": []
+}`
+
+const FIRME_REPRESENTATIVES_RESPONSE = `{
+  "cui": 1590082,
+  "representatives": [
+    { "name": "Example Representative", "role": "Administrator" }
+  ]
+}`
+
+const FIRME_BILANT_ULTIMUL_AN_RESPONSE = `{
+  "cui": 1590082,
+  "name": "OMV PETROM SA",
+  "caen_code": 620,
+  "caen_label": "Extracția petrolului brut",
+  "years": []
+}`
+
+const FIRME_FINANCIARE_EVOLUTIE_RESPONSE = `{
+  "cui": 1590082,
+  "name": "OMV PETROM SA",
+  "camp": "cifra_afaceri",
+  "puncte": [
+    { "an": 2022, "valoare": 25123456789 },
+    { "an": 2023, "valoare": 26500000000 }
+  ]
+}`
+
+const FIRME_FINANCIARE_INDICATORI_RESPONSE = `{
+  "cui": 1590082,
+  "name": "OMV PETROM SA",
+  "years": [
+    {
+      "an": 2023,
+      "marja_profit": 0.14,
+      "cifra_afaceri_per_salariat": 1000000,
+      "crestere_cifra_afaceri": 0.07,
+      "crestere_profit_net": 0.08
+    }
+  ]
+}`
+
+const FIRME_COMPARATIE_RESPONSE = `{
+  "an": 2023,
+  "cui_negasite": [],
+  "results": [
+    { "cui": 1590082, "name": "OMV PETROM SA", "an": 2023, "cifra_afaceri": 26500000000, "profit_net": 3700000000, "numar_salariati": 10000, "active_circulante_total": 0, "datorii": 0, "marja_profit": 0.14, "cifra_afaceri_per_salariat": 0, "crestere_cifra_afaceri": 0, "crestere_profit_net": 0 }
+  ]
+}`
+
+const FIRME_COORDONATE_RESPONSE = `{
+  "cui": 1590082,
+  "latitude": 44.45,
+  "longitude": 26.1,
+  "score": 1,
+  "sursa": "stocat",
+  "adresa_folosita": "Str. Coralilor 22, București"
+}`
+
 function FirmeDocsSection() {
   return (
     <section id="firme">
@@ -968,6 +1155,33 @@ function FirmeDocsSection() {
         <hr className="border-gray-100" />
 
         <div>
+          <EndpointHeader method="GET" path="/companii/autocomplete" accent="blue" />
+          <p className="mb-5 text-gray-600">
+            Sugestii rapide de denumire firmă pentru UI-uri de tip type-ahead.
+          </p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="q" type="string" required description="Prefixul din denumirea firmei." />
+            <ParamRow name="limit" type="integer" required={false} description="Număr maxim de sugestii. Implicit 10." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={FIRME_AUTOCOMPLETE_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={FIRME_AUTOCOMPLETE_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={FIRME_AUTOCOMPLETE_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
           <EndpointHeader method="GET" path="/companii/{cui}" accent="blue" />
           <p className="mb-5 text-gray-600">
             Returnează datele de identificare și adresa unei firme, după codul unic de identificare (CUI).
@@ -989,6 +1203,58 @@ function FirmeDocsSection() {
           </div>
           <SectionLabel label="Răspuns" />
           <CodeBlock code={FIRME_LOOKUP_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/companii/{cui}/caen" accent="blue" />
+          <p className="mb-5 text-gray-600">
+            Returnează codul CAEN principal și codurile secundare asociate unei firme.
+          </p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="cui" type="integer" required description="Codul unic de identificare al firmei." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={FIRME_CAEN_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={FIRME_CAEN_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={FIRME_CAEN_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/companii/{cui}/representatives" accent="blue" />
+          <p className="mb-5 text-gray-600">
+            Returnează reprezentanții / administratorii disponibili pentru o firmă.
+          </p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="cui" type="integer" required description="Codul unic de identificare al firmei." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={FIRME_REPRESENTATIVES_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={FIRME_REPRESENTATIVES_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={FIRME_REPRESENTATIVES_RESPONSE} language="json" />
         </div>
 
         <hr className="border-gray-100" />
@@ -1022,6 +1288,144 @@ function FirmeDocsSection() {
           <p className="mt-3 text-sm text-gray-500">
             Returnează <code className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700">404</code> dacă firma nu are date financiare stocate — în acest caz, folosește <code className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700">/bilant</code> ca alternativă live.
           </p>
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/companii/{cui}/bilant/ultimul-an" accent="blue" />
+          <p className="mb-5 text-gray-600">
+            Returnează primul an fiscal disponibil în ANAF pentru o firmă, mergând înapoi din ultimul an încheiat.
+          </p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="cui" type="integer" required description="Codul unic de identificare al firmei." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={FIRME_BILANT_ULTIMUL_AN_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={FIRME_BILANT_ULTIMUL_AN_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={FIRME_BILANT_ULTIMUL_AN_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/companii/{cui}/financiar/evolutie" accent="blue" />
+          <p className="mb-5 text-gray-600">
+            Returnează evoluția în timp a unui singur indicator financiar stocat.
+          </p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="cui" type="integer" required description="Codul unic de identificare al firmei." />
+            <ParamRow name="camp" type="string" required description="Indicatorul urmărit, de exemplu cifra_afaceri sau profit_net." />
+            <ParamRow name="ani" type="integer[]" required={false} description="Anii ceruți, parametru repetabil." />
+            <ParamRow name="an_start" type="integer" required={false} description="Începutul intervalului de ani." />
+            <ParamRow name="an_end" type="integer" required={false} description="Sfârșitul intervalului de ani." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={FIRME_FINANCIARE_EVOLUTIE_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={FIRME_FINANCIARE_EVOLUTIE_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={FIRME_FINANCIARE_EVOLUTIE_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/companii/{cui}/financiar/indicatori" accent="blue" />
+          <p className="mb-5 text-gray-600">
+            Returnează indicatori financiari derivați, calculați la citire din datele stocate.
+          </p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="cui" type="integer" required description="Codul unic de identificare al firmei." />
+            <ParamRow name="ani" type="integer[]" required={false} description="Anii ceruți, parametru repetabil." />
+            <ParamRow name="an_start" type="integer" required={false} description="Începutul intervalului de ani." />
+            <ParamRow name="an_end" type="integer" required={false} description="Sfârșitul intervalului de ani." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={FIRME_FINANCIARE_INDICATORI_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={FIRME_FINANCIARE_INDICATORI_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={FIRME_FINANCIARE_INDICATORI_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/companii/comparatie" accent="blue" />
+          <p className="mb-5 text-gray-600">
+            Compară două sau mai multe firme pe baza indicatorilor financiari stocați.
+          </p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="cui" type="integer[]" required description="CUI-urile de comparat, parametru repetabil." />
+            <ParamRow name="an" type="integer" required={false} description="An fiscal explicit; altfel se folosește ultimul an disponibil per firmă." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={FIRME_COMPARATIE_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={FIRME_COMPARATIE_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={FIRME_COMPARATIE_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/companii/{cui}/coordonate" accent="blue" />
+          <p className="mb-5 text-gray-600">
+            Returnează coordonatele firmei, fie din datele stocate, fie prin geocodare live.
+          </p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="cui" type="integer" required description="Codul unic de identificare al firmei." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={FIRME_COORDONATE_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={FIRME_COORDONATE_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={FIRME_COORDONATE_RESPONSE} language="json" />
         </div>
 
         <hr className="border-gray-100" />
@@ -1101,6 +1505,313 @@ const ZILE_LIBERE_PUNTI_RESPONSE = `[
     "zile_libere_legale": ["2026-01-01"]
   }
 ]`
+
+const LOCALITATI_SEARCH_FETCH = `const res = await fetch('https://caen-api.ro/api/localitati/search?q=Focsani&limit=10');
+const data = await res.json();`
+
+const LOCALITATI_SEARCH_CURL = `curl "https://caen-api.ro/api/localitati/search?q=Focsani&limit=10"`
+
+const LOCALITATI_EXACT_FETCH = `const res = await fetch('https://caen-api.ro/api/localitati/localitate/Foc%C8%99ani?judet=Vrancea');
+const data = await res.json();`
+
+const LOCALITATI_EXACT_CURL = `curl "https://caen-api.ro/api/localitati/localitate/Foc%C8%99ani?judet=Vrancea"`
+
+const LOCALITATI_JUDET_FETCH = `const res = await fetch('https://caen-api.ro/api/localitati/judet/Cluj');
+const data = await res.json();`
+
+const LOCALITATI_JUDET_CURL = `curl "https://caen-api.ro/api/localitati/judet/Cluj"`
+
+const LOCALITATI_SEARCH_RESPONSE = `{
+  "total": 1,
+  "results": [
+    {
+      "gid": 1,
+      "nume_uat": "Focșani",
+      "natlevname": "municipiu",
+      "natcode": "M",
+      "judet": "Vrancea",
+      "lat": 45.698,
+      "lon": 27.18
+    }
+  ]
+}`
+
+const LOCALITATI_JUDET_RESPONSE = `[
+  {
+    "gid": 1,
+    "nume_uat": "Cluj-Napoca",
+    "natlevname": "municipiu",
+    "natcode": "M",
+    "judet": "Cluj",
+    "lat": 46.771,
+    "lon": 23.623
+  }
+]`
+
+const CODURI_POSTALE_CAUTARE_FETCH = `const res = await fetch('https://caen-api.ro/api/coduripostale/cautare?judet=Vrancea&localitate=Focsani&strada=Cuza+Voda');
+const data = await res.json();`
+
+const CODURI_POSTALE_CAUTARE_CURL = `curl "https://caen-api.ro/api/coduripostale/cautare?judet=Vrancea&localitate=Focsani&strada=Cuza+Voda"`
+
+const CODURI_POSTALE_AUTOCOMPLETE_FETCH = `const res = await fetch('https://caen-api.ro/api/coduripostale/autocomplete?tip=strada&q=Cuza&localitate=Focsani');
+const data = await res.json();`
+
+const CODURI_POSTALE_AUTOCOMPLETE_CURL = `curl "https://caen-api.ro/api/coduripostale/autocomplete?tip=strada&q=Cuza&localitate=Focsani"`
+
+const CODURI_POSTALE_REZOLVARE_FETCH = `const res = await fetch('https://caen-api.ro/api/coduripostale/rezolvare?adresa=Str.%20Cuza%20Voda%2010,%20Focsani,%20Vrancea');
+const data = await res.json();`
+
+const CODURI_POSTALE_REZOLVARE_CURL = `curl "https://caen-api.ro/api/coduripostale/rezolvare?adresa=Str.%20Cuza%20Voda%2010,%20Focsani,%20Vrancea"`
+
+const CODURI_POSTALE_LOOKUP_FETCH = `const res = await fetch('https://caen-api.ro/api/coduripostale/011357');
+const data = await res.json();`
+
+const CODURI_POSTALE_LOOKUP_CURL = `curl "https://caen-api.ro/api/coduripostale/011357"`
+
+const CODURI_POSTALE_CAUTARE_RESPONSE = `{
+  "total": 1,
+  "results": [
+    {
+      "cod_postal": "011357",
+      "judet_norm": "VRANCEA",
+      "localitate_norm": "FOCȘANI",
+      "strada_norm": "CUZA VODĂ",
+      "numar_raw": "10",
+      "sursa": "official"
+    }
+  ]
+}`
+
+const CODURI_POSTALE_AUTOCOMPLETE_RESPONSE = `{
+  "results": ["Cuza Vodă", "Cuza Vodă 2"]
+}`
+
+const CODURI_POSTALE_REZOLVARE_RESPONSE = `{
+  "query": "Str. Cuza Voda 10, Focsani, Vrancea",
+  "candidates": [
+    {
+      "source": "local",
+      "judet": "Vrancea",
+      "localitate": "Focșani",
+      "strada": "Cuza Vodă",
+      "cod_postal": "011357",
+      "cod_siruta": 152756,
+      "lat": 45.698,
+      "lon": 27.18,
+      "score": 1,
+      "formatted_address": "Str. Cuza Vodă 10, Focșani, Vrancea"
+    }
+  ]
+}`
+
+const CODURI_POSTALE_LOOKUP_RESPONSE = `[
+  {
+    "cod_postal": "011357",
+    "judet_norm": "VRANCEA",
+    "localitate_norm": "FOCȘANI",
+    "strada_norm": "CUZA VODĂ",
+    "numar_raw": "10",
+    "sursa": "official"
+  }
+]`
+
+function LocalitatiDocsSection() {
+  return (
+    <section id="localitati">
+      <div className="mb-8 flex items-center gap-3">
+        <span className="rounded-xl bg-emerald-50 px-3 py-1.5 font-mono text-sm font-bold text-emerald-700">Localitati</span>
+        <h2 className="text-xl font-bold text-gray-900">Localități și geocodare</h2>
+      </div>
+
+      <div className="space-y-10">
+        <div>
+          <EndpointHeader method="GET" path="/localitati/search" accent="emerald" />
+          <p className="mb-5 text-gray-600">Caută localități după nume și returnează rezultate geospațiale.</p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="q" type="string" required description="Text de căutare pentru numele localității." />
+            <ParamRow name="limit" type="integer" required={false} description="Număr maxim de rezultate. Implicit 50." />
+            <ParamRow name="offset" type="integer" required={false} description="Poziția de start pentru paginare. Implicit 0." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={LOCALITATI_SEARCH_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={LOCALITATI_SEARCH_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={LOCALITATI_SEARCH_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/localitati/localitate/{nume}" accent="emerald" />
+          <p className="mb-5 text-gray-600">Caută localități după nume exact, cu filtrare opțională după județ.</p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="nume" type="string" required description="Numele exact al localității." />
+            <ParamRow name="judet" type="string" required={false} description="Județul pentru dezambiguizare." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={LOCALITATI_EXACT_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={LOCALITATI_EXACT_CURL} />
+            </div>
+          </div>
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/localitati/judet/{judet}" accent="emerald" />
+          <p className="mb-5 text-gray-600">Returnează toate localitățile dintr-un județ.</p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="judet" type="string" required description="Numele județului, de exemplu Cluj." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={LOCALITATI_JUDET_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={LOCALITATI_JUDET_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={LOCALITATI_JUDET_RESPONSE} language="json" />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function CoduriPostaleDocsSection() {
+  return (
+    <section id="coduri-postale-docs">
+      <div className="mb-8 flex items-center gap-3">
+        <span className="rounded-xl bg-violet-50 px-3 py-1.5 font-mono text-sm font-bold text-violet-700">Coduri postale</span>
+        <h2 className="text-xl font-bold text-gray-900">Coduri poștale și rezolvare de adrese</h2>
+      </div>
+
+      <div className="space-y-10">
+        <div>
+          <EndpointHeader method="GET" path="/coduripostale/cautare" accent="blue" />
+          <p className="mb-5 text-gray-600">Caută coduri poștale după județ, localitate, stradă și număr.</p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="judet" type="string" required={false} description="Județul, de exemplu Vrancea." />
+            <ParamRow name="localitate" type="string" required={false} description="Localitatea, de exemplu Focșani." />
+            <ParamRow name="strada" type="string" required={false} description="Text parțial din denumirea străzii." />
+            <ParamRow name="numar" type="integer" required={false} description="Numărul străzii." />
+            <ParamRow name="numar_tip" type="string" required={false} description="Filtrează după nr sau bl." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={CODURI_POSTALE_CAUTARE_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={CODURI_POSTALE_CAUTARE_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={CODURI_POSTALE_CAUTARE_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/coduripostale/autocomplete" accent="blue" />
+          <p className="mb-5 text-gray-600">Sugestii type-ahead pentru județ, localitate sau stradă.</p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="tip" type="string" required description="judet, localitate sau strada." />
+            <ParamRow name="q" type="string" required description="Prefixul de căutare." />
+            <ParamRow name="localitate" type="string" required={false} description="Necesar pentru tip=strada." />
+            <ParamRow name="limit" type="integer" required={false} description="Număr maxim de sugestii. Implicit 10." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={CODURI_POSTALE_AUTOCOMPLETE_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={CODURI_POSTALE_AUTOCOMPLETE_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={CODURI_POSTALE_AUTOCOMPLETE_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/coduripostale/rezolvare" accent="blue" />
+          <p className="mb-5 text-gray-600">Rezolvă o adresă liberă în candidați localizați și geocodați.</p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="adresa" type="string" required description="Adresa în format liber." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={CODURI_POSTALE_REZOLVARE_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={CODURI_POSTALE_REZOLVARE_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={CODURI_POSTALE_REZOLVARE_RESPONSE} language="json" />
+        </div>
+
+        <hr className="border-gray-100" />
+
+        <div>
+          <EndpointHeader method="GET" path="/coduripostale/{cod}" accent="blue" />
+          <p className="mb-5 text-gray-600">Caută toate intrările asociate unui cod poștal de 6 cifre.</p>
+          <SectionLabel label="Parametri" />
+          <ParamsTable>
+            <ParamRow name="cod" type="string" required description="Codul poștal de 6 cifre." />
+          </ParamsTable>
+          <SectionLabel label="Exemple" />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">JavaScript (fetch)</p>
+              <CodeBlock code={CODURI_POSTALE_LOOKUP_FETCH} language="javascript" />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-gray-500">cURL</p>
+              <CodeBlock code={CODURI_POSTALE_LOOKUP_CURL} />
+            </div>
+          </div>
+          <SectionLabel label="Răspuns" />
+          <CodeBlock code={CODURI_POSTALE_LOOKUP_RESPONSE} language="json" />
+        </div>
+      </div>
+    </section>
+  )
+}
 
 function ZileLibereDocsSection() {
   return (
@@ -1285,6 +1996,18 @@ export function DocsPage() {
             <span className="text-violet-400">Firme</span>
           </a>
           <a
+            href="#localitati"
+            className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
+          >
+            <span className="font-mono">Localități</span>
+          </a>
+          <a
+            href="#coduri-postale-docs"
+            className="flex items-center gap-2 rounded-xl border border-violet-100 bg-violet-50 px-4 py-2.5 text-sm font-semibold text-violet-700 transition hover:bg-violet-100"
+          >
+            <span className="font-mono">Coduri poștale</span>
+          </a>
+          <a
             href="#zilelibere"
             className="flex items-center gap-2 rounded-xl border border-rose-100 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100"
           >
@@ -1303,6 +2026,10 @@ export function DocsPage() {
         <SchimbDocsSection />
         <hr className="border-gray-200" />
         <FirmeDocsSection />
+        <hr className="border-gray-200" />
+        <LocalitatiDocsSection />
+        <hr className="border-gray-200" />
+        <CoduriPostaleDocsSection />
         <hr className="border-gray-200" />
         <ZileLibereDocsSection />
       </div>

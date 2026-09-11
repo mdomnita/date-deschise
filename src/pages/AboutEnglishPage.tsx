@@ -42,6 +42,48 @@ export function AboutEnglishPage() {
         </section>
 
         <section className="rounded-2xl border border-gray-100 bg-white p-7 shadow-sm">
+          <h2 className="mb-3 text-lg font-bold text-gray-900">Data pipeline examples</h2>
+          <ul className="space-y-3 text-gray-600">
+            <li className="flex items-start gap-2">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
+              <span>
+                <strong className="text-gray-800">Romanian company financial statements</strong> — extraction and
+                normalization of official Ministry of Finance datasets, with historical financial data stored in
+                PostgreSQL.
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+              <span>
+                <strong className="text-gray-800">Company and CAEN/NACE data</strong> — integration of official
+                business classifications and company information from multiple public datasets.
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+              <span>
+                <strong className="text-gray-800">Administrative and geospatial data</strong> — SIRUTA administrative
+                units, OpenStreetMap data, geocoding and PostGIS spatial processing.
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
+              <span>
+                <strong className="text-gray-800">Postal codes</strong> — integration of address, locality and
+                geospatial sources for postal-code search and mapping.
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
+              <span>
+                <strong className="text-gray-800">Automated updates</strong> — repeatable import processes designed to
+                accommodate new releases and changes in upstream government datasets.
+              </span>
+            </li>
+          </ul>
+        </section>
+
+        <section className="rounded-2xl border border-gray-100 bg-white p-7 shadow-sm">
           <h2 className="mb-3 text-lg font-bold text-gray-900">Who it is for</h2>
           <p className="leading-relaxed text-gray-600">
             The project is mainly directed at a Romanian audience, because the official data displayed here comes from

@@ -13,6 +13,7 @@ const links = [
   { to: '/zile-libere', label: 'Zile Libere', exact: false },
   { to: '/documentatie', label: 'Documentație API', exact: false },
   { to: '/despre', label: 'Despre', exact: false },
+  { to: '/about-english', label: 'About / English', exact: false },
 ]
 
 function NavItem({ to, label, exact, onClick }: { to: string; label: string; exact: boolean; onClick?: () => void }) {

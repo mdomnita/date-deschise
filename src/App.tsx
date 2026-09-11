@@ -9,6 +9,7 @@ import { SchimbPage } from './pages/SchimbPage'
 import { ZileLiberePage } from './pages/ZileLiberePage'
 import { DocsPage } from './pages/DocsPage'
 import { AboutPage } from './pages/AboutPage'
+import { AboutEnglishPage } from './pages/AboutEnglishPage'
 import { FirmePage } from './pages/FirmePage'
 import { FirmaDetailPage } from './pages/FirmaDetailPage'
 import { DateFinanciarePage } from './pages/DateFinanciarePage'
@@ -27,6 +28,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/conversie-caen': 'Conversie CAEN Rev. 2 – Rev. 3',
   '/documentatie': 'Documentație API',
   '/despre': 'Despre proiect',
+  '/about-english': 'About / English',
 }
 
 function PageTitleUpdater() {
@@ -58,6 +60,7 @@ export default function App() {
             <Route path="/conversie-caen" element={<ConversieCAENPage />} />
             <Route path="/documentatie" element={<DocsPage />} />
             <Route path="/despre" element={<AboutPage />} />
+            <Route path="/about-english" element={<AboutEnglishPage />} />
           </Routes>
         </div>
         <Footer />

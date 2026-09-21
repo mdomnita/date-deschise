@@ -410,11 +410,11 @@ function CAENDocsSection() {
         <div>
           <EndpointHeader method="GET" path="/caen/{cod}" accent="blue" />
           <p className="mb-5 text-gray-600">
-            Returnează detalii complete pentru un cod CAEN exact de 4 cifre.
+            Returnează detalii complete pentru un cod CAEN de 2 până la 4 cifre.
           </p>
           <SectionLabel label="Parametri" />
           <ParamsTable>
-            <ParamRow name="cod" type="string" required description="Codul CAEN de 4 cifre (ex: 0111)" />
+            <ParamRow name="cod" type="string" required description="Cod CAEN format din 2 până la 4 cifre (ex: 01, 011 sau 0111)." />
           </ParamsTable>
           <SectionLabel label="Exemple" />
           <div className="space-y-3">
@@ -1454,7 +1454,7 @@ function FirmeDocsSection() {
           <SectionLabel label="Răspuns" />
           <CodeBlock code={FIRME_BILANT_RESPONSE} language="json" />
           <p className="mt-3 text-sm text-gray-500">
-            Câmpul <code className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700">warning</code> este popular cu un mesaj dacă bilanțul pentru unul sau mai mulți ani ceruți nu este disponibil.
+            Câmpul <code className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700">warning</code> este populat cu un mesaj dacă bilanțul pentru unul sau mai mulți ani ceruți nu este disponibil.
           </p>
         </div>
       </div>
@@ -1935,6 +1935,78 @@ function ZileLibereDocsSection() {
   )
 }
 
+const ADDITIONAL_ENDPOINT_GROUPS = [
+  {
+    title: 'Companii și analiză financiară',
+    endpoints: [
+      ['/companii', 'Filtrare avansată după județ, localitate, CAEN, formă juridică și praguri financiare.'],
+      ['/representatives/search', 'Căutare reprezentanți legali după nume.'],
+      ['/companii/financiar/clasament', 'Clasamentul firmelor după un indicator financiar și un an fiscal.'],
+      ['/companii/financiar/statistici', 'Statistici agregate pentru un indicator financiar și filtre geografice sau CAEN.'],
+    ],
+  },
+  {
+    title: 'CAEN și SIRUTA',
+    endpoints: [
+      ['/sectiuni/{cod}', 'Detaliile unei secțiuni CAEN.'],
+      ['/diviziuni/{cod}', 'Detaliile unei diviziuni CAEN.'],
+      ['/grupe/{cod}', 'Detaliile unei grupe CAEN.'],
+      ['/siruta/regiuni', 'Lista regiunilor de dezvoltare.'],
+      ['/siruta/regiuni/{cod_regiune}/judete', 'Județele unei regiuni de dezvoltare.'],
+      ['/siruta/judete/{cod_judet}', 'Detaliile unui județ după cod.'],
+      ['/siruta/judete/abbr/{abbr}', 'Detaliile unui județ după abreviere.'],
+      ['/siruta/tipuri', 'Tipurile de unități administrativ-teritoriale.'],
+      ['/siruta/localitate/{cod}/componente', 'Componentele unei localități.'],
+    ],
+  },
+  {
+    title: 'Geografie și curs valutar',
+    endpoints: [
+      ['/localitati/nearby', 'Localități apropiate de o pereche de coordonate.'],
+      ['/schimb/evolutie/{valuta}', 'Evoluția unei valute față de RON.'],
+      ['/schimb/evolutie/pereche/{sursa}/{destinatie}', 'Evoluția cursului încrucișat pentru o pereche de valute.'],
+    ],
+  },
+] as const
+
+function AdditionalEndpointsSection() {
+  return (
+    <section id="rute-suplimentare">
+      <div className="mb-8">
+        <h2 className="text-xl font-bold text-gray-900">Rute suplimentare</h2>
+        <p className="mt-2 text-gray-600">
+          API-ul public include și următoarele rute pentru interogări avansate. Parametrii și schemele complete sunt disponibile în Swagger UI.
+        </p>
+      </div>
+      <div className="space-y-8">
+        {ADDITIONAL_ENDPOINT_GROUPS.map(group => (
+          <div key={group.title}>
+            <h3 className="mb-3 text-base font-bold text-gray-900">{group.title}</h3>
+            <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white px-4">
+              <table className="w-full">
+                <thead>
+                  <tr>
+                    <th className="py-2.5 pr-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-400">Endpoint</th>
+                    <th className="py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-400">Descriere</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {group.endpoints.map(([endpoint, description]) => (
+                    <tr key={endpoint} className="border-t border-gray-100">
+                      <td className="py-2.5 pr-4 font-mono text-sm font-medium text-blue-700">GET {endpoint}</td>
+                      <td className="py-2.5 text-sm text-gray-600">{description}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function DocsPage() {
@@ -1945,7 +2017,7 @@ export function DocsPage() {
           Documentație API
         </h1>
         <p id="docs-subtitle" className="text-gray-500">
-          API-uri REST gratuite pentru date publice din România. Toate endpoint-urile returnează JSON, iar documentația de mai jos acoperă rutele folosite în frontend.
+          API-uri REST pentru date publice din România. Toate endpoint-urile returnează JSON; pagina prezintă rutele principale și oferă o referință pentru rutele avansate.
         </p>
         <div id="docs-base-url" className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-gray-100 bg-gray-50 px-4 py-3">
           <span className="text-sm font-semibold text-gray-600">Base URL</span>
@@ -1958,6 +2030,9 @@ export function DocsPage() {
           >
             Swagger UI →
           </a>
+        </div>
+        <div className="mt-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+          Accesul fără autentificare este limitat la 10 cereri pe minut. Pentru un volum mai mare poți solicita gratuit o cheie API și o poți trimite în headerul <code className="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-blue-700">X-API-KEY</code>.
         </div>
 
         {/* Section nav */}
@@ -2013,6 +2088,12 @@ export function DocsPage() {
           >
             <span className="font-mono">Zile libere</span>
           </a>
+          <a
+            href="#rute-suplimentare"
+            className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
+          >
+            <span className="font-mono">Rute suplimentare</span>
+          </a>
         </div>
       </div>
 
@@ -2032,6 +2113,8 @@ export function DocsPage() {
         <CoduriPostaleDocsSection />
         <hr className="border-gray-200" />
         <ZileLibereDocsSection />
+        <hr className="border-gray-200" />
+        <AdditionalEndpointsSection />
       </div>
     </main>
   )

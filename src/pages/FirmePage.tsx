@@ -1,9 +1,15 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { searchCompanii, getCompanie, getCompanieCaen } from '../services/firmeApi'
+import { searchCompanii, autocompleteCompanii, getCompanie, getCompanieCaen } from '../services/firmeApi'
 import { CompanyMap } from '../components/CompanyMap'
 import { CompanyRepresentatives } from '../components/CompanyRepresentatives'
-import type { CompanyOut, CompanySearchItem, CompanyCaenItem, CompanyCaenResponse } from '../types/firme'
+import type {
+  CompanyOut,
+  CompanySearchItem,
+  CompanyAutocompleteItem,
+  CompanyCaenItem,
+  CompanyCaenResponse,
+} from '../types/firme'
 
 type SearchMode = 'name' | 'cui'
 
@@ -208,16 +214,81 @@ export function FirmePage() {
   const [query, setQuery] = useState(initialQuery)
   const [company, setCompany] = useState<CompanyOut | null>(null)
   const [results, setResults] = useState<CompanySearchItem[]>([])
+  const [autocompleteResults, setAutocompleteResults] = useState<CompanyAutocompleteItem[]>([])
+  const [autocompleteLoading, setAutocompleteLoading] = useState(false)
+  const [autocompleteError, setAutocompleteError] = useState<string | null>(null)
+  const [autocompleteOpen, setAutocompleteOpen] = useState(false)
+  const [autocompleteActiveIndex, setAutocompleteActiveIndex] = useState(-1)
   const [notFound, setNotFound] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const autocompleteAbortRef = useRef<AbortController | null>(null)
+  const autocompleteDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const autocompleteContainerRef = useRef<HTMLDivElement | null>(null)
+
+  function clearAutocompleteState() {
+    autocompleteAbortRef.current?.abort()
+    if (autocompleteDebounceRef.current) {
+      clearTimeout(autocompleteDebounceRef.current)
+      autocompleteDebounceRef.current = null
+    }
+    setAutocompleteResults([])
+    setAutocompleteLoading(false)
+    setAutocompleteError(null)
+    setAutocompleteActiveIndex(-1)
+  }
+
+  function scheduleAutocomplete(rawQuery: string) {
+    if (autocompleteDebounceRef.current) {
+      clearTimeout(autocompleteDebounceRef.current)
+      autocompleteDebounceRef.current = null
+    }
+    autocompleteAbortRef.current?.abort()
+
+    const q = rawQuery.trim()
+    if (mode !== 'name' || q.length < 3) {
+      setAutocompleteResults([])
+      setAutocompleteLoading(false)
+      setAutocompleteError(null)
+      return
+    }
+
+    setAutocompleteLoading(true)
+    setAutocompleteError(null)
+
+    autocompleteDebounceRef.current = setTimeout(() => {
+      const controller = new AbortController()
+      autocompleteAbortRef.current = controller
+
+      void (async () => {
+        try {
+          const data = await autocompleteCompanii(q, 8, controller.signal)
+          setAutocompleteResults(data.results)
+          setAutocompleteActiveIndex(-1)
+        } catch (err) {
+          if (err instanceof Error && err.name !== 'AbortError') {
+            if (err.message === 'HTTP 429') {
+              setAutocompleteError('Prea multe cereri. Mai încearcă în câteva secunde.')
+            } else {
+              setAutocompleteError('Nu am putut încărca sugestiile momentan.')
+            }
+            setAutocompleteResults([])
+          }
+        } finally {
+          setAutocompleteLoading(false)
+        }
+      })()
+    }, 500)
+  }
 
   function switchMode(m: SearchMode) {
     setMode(m)
     setQuery('')
     setCompany(null)
     setResults([])
+    setAutocompleteOpen(false)
+    clearAutocompleteState()
     setNotFound(false)
     setError(null)
     setSearchParams({})
@@ -258,10 +329,34 @@ export function FirmePage() {
     }
   }
 
-  useEffect(() => {
-    if (initialQuery.trim()) {
-      void runSearch(initialQuery.trim(), initialMode)
+  useEffect(() => () => {
+    autocompleteAbortRef.current?.abort()
+    if (autocompleteDebounceRef.current) {
+      clearTimeout(autocompleteDebounceRef.current)
+      autocompleteDebounceRef.current = null
     }
+  }, [])
+
+  useEffect(() => {
+    function handleOutsideClick(event: MouseEvent) {
+      if (
+        autocompleteContainerRef.current &&
+        !autocompleteContainerRef.current.contains(event.target as Node)
+      ) {
+        setAutocompleteOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleOutsideClick)
+    return () => document.removeEventListener('mousedown', handleOutsideClick)
+  }, [])
+
+  useEffect(() => {
+    const q = initialQuery.trim()
+    if (!q) return
+    if (initialMode === 'name' && q.length < 3) return
+
+    void runSearch(q, initialMode)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -269,17 +364,63 @@ export function FirmePage() {
     e.preventDefault()
     const q = query.trim()
     if (!q) return
+    if (mode === 'name' && q.length < 3) return
 
+    setAutocompleteOpen(false)
+    clearAutocompleteState()
     setSearchParams(mode === 'cui' ? { q, mod: 'cui' } : { q })
     void runSearch(q, mode)
   }
 
+  async function handleSelectAutocomplete(item: CompanyAutocompleteItem) {
+    setAutocompleteOpen(false)
+    clearAutocompleteState()
+    setQuery(item.name)
+    await handleSelectResult(item.cui)
+  }
+
+  function handleAutocompleteKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (mode !== 'name' || query.trim().length < 3) return
+
+    if (e.key === 'Escape') {
+      if (autocompleteOpen) {
+        e.preventDefault()
+        setAutocompleteOpen(false)
+        setAutocompleteActiveIndex(-1)
+      }
+      return
+    }
+
+    if (!showAutocomplete || autocompleteResults.length === 0) return
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setAutocompleteActiveIndex(i => Math.min(i + 1, autocompleteResults.length - 1))
+      return
+    }
+
+    if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setAutocompleteActiveIndex(i => Math.max(i - 1, 0))
+      return
+    }
+
+    if (e.key === 'Enter' && autocompleteActiveIndex >= 0) {
+      e.preventDefault()
+      void handleSelectAutocomplete(autocompleteResults[autocompleteActiveIndex])
+    }
+  }
+
   async function handleSelectResult(cui: number) {
+    clearAutocompleteState()
+    setAutocompleteOpen(false)
+
     abortRef.current?.abort()
     abortRef.current = new AbortController()
 
     setLoading(true)
     setError(null)
+    setNotFound(false)
 
     try {
       const data = await getCompanie(cui)
@@ -295,7 +436,12 @@ export function FirmePage() {
   }
 
   const isCuiMode = mode === 'cui'
-  const minLen = isCuiMode ? 1 : 2
+  const minLen = isCuiMode ? 1 : 3
+  const showAutocomplete =
+    mode === 'name'
+    && autocompleteOpen
+    && query.trim().length >= 3
+    && (autocompleteLoading || autocompleteResults.length > 0 || autocompleteError != null)
   const canSubmit = !loading && query.trim().length >= minLen && (!isCuiMode || /^\d+$/.test(query.trim()))
 
   return (
@@ -340,7 +486,7 @@ export function FirmePage() {
       {/* Search form */}
       <form id="firme-search-form" onSubmit={handleSearch} className="mb-8 flex justify-center">
         <div className="flex w-full gap-2">
-          <div className="relative flex-1">
+          <div ref={autocompleteContainerRef} className="relative flex-1">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="16"
@@ -363,12 +509,65 @@ export function FirmePage() {
               autoComplete={isCuiMode ? 'off' : 'on'}
               type={isCuiMode ? 'number' : 'text'}
               value={query}
-              onChange={e => setQuery(e.target.value)}
+              onChange={e => {
+                const nextQuery = e.target.value
+                setQuery(nextQuery)
+                if (!isCuiMode) {
+                  setAutocompleteOpen(true)
+                  scheduleAutocomplete(nextQuery)
+                }
+              }}
+              onFocus={() => {
+                if (!isCuiMode) setAutocompleteOpen(true)
+              }}
+              onKeyDown={handleAutocompleteKeyDown}
               placeholder={isCuiMode ? 'Ex: 2816464' : 'Ex: Dedeman, Kaufland, Dacia...'}
               className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 text-sm shadow-sm transition focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
               autoFocus
               min={isCuiMode ? 1 : undefined}
+              aria-autocomplete={isCuiMode ? undefined : 'list'}
+              aria-expanded={showAutocomplete}
+              aria-controls={showAutocomplete ? 'firme-autocomplete-list' : undefined}
+              aria-activedescendant={
+                showAutocomplete && autocompleteActiveIndex >= 0
+                  ? `firme-autocomplete-item-${autocompleteResults[autocompleteActiveIndex].cui}`
+                  : undefined
+              }
             />
+
+            {showAutocomplete && (
+              <div className="absolute left-0 right-0 top-full z-40 mt-1 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                {autocompleteLoading ? (
+                  <p className="px-4 py-3 text-sm text-gray-500">Se caută sugestii…</p>
+                ) : autocompleteError ? (
+                  <p className="px-4 py-3 text-sm text-amber-700">{autocompleteError}</p>
+                ) : (
+                  <ul id="firme-autocomplete-list" role="listbox" className="max-h-80 overflow-y-auto py-1">
+                    {autocompleteResults.map((item, index) => (
+                      <li key={`${item.cui}-${item.name}`}>
+                        <button
+                          id={`firme-autocomplete-item-${item.cui}`}
+                          type="button"
+                          role="option"
+                          aria-selected={index === autocompleteActiveIndex}
+                          onMouseDown={e => e.preventDefault()}
+                          onMouseEnter={() => setAutocompleteActiveIndex(index)}
+                          onClick={() => { void handleSelectAutocomplete(item) }}
+                          className={`flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left transition ${
+                            index === autocompleteActiveIndex ? 'bg-indigo-50' : 'hover:bg-indigo-50'
+                          }`}
+                        >
+                          <span className="truncate text-sm text-gray-800">{item.name}</span>
+                          <span className="shrink-0 rounded-lg bg-indigo-50 px-2.5 py-1 font-mono text-xs font-semibold text-indigo-700">
+                            CUI {item.cui}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
           <button
             id="firme-search-btn"
@@ -437,7 +636,7 @@ export function FirmePage() {
           <p className="text-sm">
             {isCuiMode
               ? 'Introdu un CUI numeric și apasă Caută'
-              : 'Introdu cel puțin 2 caractere și apasă Caută'}
+              : 'Introdu cel puțin 3 caractere și apasă Caută'}
           </p>
         </div>
       )}

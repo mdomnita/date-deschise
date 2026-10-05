@@ -1,9 +1,22 @@
-import type { CompanySearchResponse, CompanyOut, BilantResponse, CompanyFinancialsResponse, CompanyFinancialsData, CompanyCaenResponse, CompanyRepresentativesResponse } from '../types/firme'
+import type { CompanySearchResponse, CompanyAutocompleteResponse, CompanyOut, BilantResponse, CompanyFinancialsResponse, CompanyFinancialsData, CompanyCaenResponse, CompanyRepresentativesResponse } from '../types/firme'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL as string
 
 export async function searchCompanii(q: string, limit = 1): Promise<CompanySearchResponse> {
   const res = await fetch(`${BASE_URL}/companii/search?q=${encodeURIComponent(q)}&limit=${limit}`)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json()
+}
+
+export async function autocompleteCompanii(
+  q: string,
+  limit = 10,
+  signal?: AbortSignal,
+): Promise<CompanyAutocompleteResponse> {
+  const res = await fetch(
+    `${BASE_URL}/companii/autocomplete?q=${encodeURIComponent(q)}&limit=${limit}`,
+    { signal },
+  )
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.json()
 }

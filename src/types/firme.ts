@@ -12,6 +12,15 @@ export interface CompanySearchResponse {
   results: CompanySearchItem[]
 }
 
+export interface CompanyAutocompleteItem {
+  name: string
+  cui: number
+}
+
+export interface CompanyAutocompleteResponse {
+  results: CompanyAutocompleteItem[]
+}
+
 export interface BilantIndicator {
   label: string
   value: number

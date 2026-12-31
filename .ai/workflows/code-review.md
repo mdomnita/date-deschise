@@ -13,7 +13,7 @@
 
 ## Validation
 
-- Run `npm run lint` and `npm run build` only when review scope calls for it or the user requests validation. There is no configured automated test runner at present.
+- Run `npm run lint`, `npx tsc -b`, `npm test -- --run`, `npm run build`, or `npm run test:e2e` when review scope or the user calls for validation; report anything skipped and why.
 - Report findings first, with file/line references and severity; then list checks and any limits.
 
 ## Completion criteria

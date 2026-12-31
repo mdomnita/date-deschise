@@ -12,7 +12,7 @@
 
 ## Validation and docs
 
-- Run `npm run lint` and `npm run build` when possible. No test runner is currently configured; report this accurately.
+- Run `npm run lint`, `npx tsc -b`, `npm test -- --run`, and `npm run build`; run `npm run test:e2e` when browser flows are affected. Report skipped checks and why.
 - Update architecture/conventions docs only if the resulting structure or guidance changed. Check links and references.
 
 ## Completion criteria

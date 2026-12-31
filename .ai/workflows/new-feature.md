@@ -13,7 +13,7 @@
 
 ## Validation and docs
 
-- Run `npm run lint` and `npm run build` when possible. There is no configured test runner; do not claim tests were run.
+- Run `npm run lint`, `npx tsc -b`, `npm test -- --run`, and `npm run build` as applicable. Run `npm run test:e2e` for changed critical browser journeys when practical.
 - Update docs and `.ai/` state only where the verified implementation or architecture changed. Check relative links.
 
 ## Completion criteria

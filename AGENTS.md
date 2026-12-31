@@ -29,3 +29,14 @@ This file is the primary project-wide instruction source. Read it before editing
 - Multiple AI tools and a human may work in this repository. Inspect the worktree and nearby changes before editing; preserve unrelated in-progress work and avoid overlapping edits. Do not revert another contributor's changes.
 - Coordinate through the task's established channels when concurrent work is explicitly requested. Do not claim ownership of shared files without checking current edits.
 - If blocked, record only the concrete missing step and its reason in the task output or tracking document; do not leave speculative TODOs in source.
+
+## Task workflows
+
+Use the matching concise procedure in `.ai/workflows/` when it fits the task:
+
+- [Add a data domain](.ai/workflows/add-data-domain.md)
+- [Add an API endpoint](.ai/workflows/add-api-endpoint.md)
+- [Debug an issue](.ai/workflows/debug-issue.md)
+- [Prepare a release](.ai/workflows/release-preparation.md)
+
+Existing feature, API integration, bug-fix, refactor, and code-review workflows are also indexed in that directory. Workflows supplement these rules and the referenced docs; they do not override them.

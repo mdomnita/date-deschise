@@ -16,9 +16,9 @@ Tests intercept requests to the configured `VITE_API_BASE_URL` with Playwright's
 
 ## Browser and server
 
-Playwright uses its own `playwright.config.ts`, Chromium, and the production Vite preview server. `npm run test:e2e` builds with Vite's `e2e` mode, then Playwright starts `npm run preview` automatically and waits for its local base URL. `.env.e2e` points the built app to a non-production test API base URL; route interception handles all API traffic.
+Playwright uses its own `playwright.config.ts`, Chromium, and the production Vite preview server. `npm run test:e2e` builds with Vite's `e2e` mode; Playwright's global setup starts Vite preview through Vite's Node API and returns a cleanup callback that closes the server after the run. `.env.e2e` points the built app to a non-production test API base URL; route interception handles all API traffic.
 
-CI integration is deferred until the local Playwright command terminates reliably. In this Windows environment the three tests pass but the Playwright/Chromium process remains alive after the cases complete, so its process exit has not been validated.
+The preview server is created in the Playwright runner process instead of through a CLI child process, so teardown uses Vite's `PreviewServer.close()` and does not depend on Windows process-tree termination.
 
 ## Adding tests
 
@@ -26,4 +26,4 @@ Add user-facing workflows under `e2e/`. Prefer role, label, and placeholder loca
 
 ## Limits
 
-The initial suite does not validate ArcGIS, map rendering, company details, exchange-rate charts, holiday data, or every route. Those remain candidates for later E2E coverage after stable browser behavior and fixture needs are established. The Windows process shutdown issue also needs investigation before CI integration.
+The initial suite does not validate ArcGIS, map rendering, company details, exchange-rate charts, holiday data, or every route. Those remain candidates for later E2E coverage after stable browser behavior and fixture needs are established.

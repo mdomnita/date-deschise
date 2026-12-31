@@ -18,4 +18,5 @@ Verified from the repository source and configuration on 2026-12-31.
 - UI tests cover CAEN suggestion reset, mobile navigation close on route change, initial URL-driven CAEN/company requests, exchange-chart request cancellation, currency triggers, and holiday loading/retry.
 - Dependencies are managed through `package.json` and `package-lock.json`.
 - Playwright E2E uses a separate `playwright.config.ts`, Chromium, and production Vite preview. Initial browser workflows cover CAEN search, SIRUTA search, and navigation/history; API responses are intercepted at `https://mock-api.test/api`.
-- Playwright CI integration is deferred: local Windows runs reported all three cases passing but did not exit after the tests, so stable process shutdown is not yet verified.
+- Playwright global setup starts Vite preview in the runner process and closes it with Vite's preview API after tests, avoiding CLI child-process cleanup on Windows.
+- GitHub Actions has a dedicated E2E job that runs in parallel with the existing validation job. It installs Chromium with system dependencies, runs the existing E2E script with deterministic mocked API responses, and uploads reports, results, screenshots, and traces only on failure (seven-day retention).

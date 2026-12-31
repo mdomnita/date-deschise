@@ -12,6 +12,5 @@ Verified observations from source/configuration on 2026-12-31:
 - `DocsPage.tsx` is a large single source file containing extensive endpoint documentation sections. Its content can drift from service behavior and should be checked when endpoints change.
 - The postal pin hooks duplicate parts of their async geocoding lifecycle. Phase 4A adds direct hook and ArcGIS service coverage; extraction remains deferred because backend-coordinate reuse, IDs, labels, and failure mapping differ. See `docs/refactoring-plan.md` for the assessment.
 - Playwright E2E coverage currently excludes postal map rendering/ArcGIS, company search and detail pages, exchange-rate charts, and holiday data. The initial suite covers CAEN/SIRUTA search and navigation; broader flows need stable UI-specific fixtures and browser setup.
-- The Playwright cases pass locally on Windows, but the Playwright/Chromium process remains alive after all cases complete. CI integration is deferred until test process shutdown works reliably.
 
 These entries describe observed issues/opportunities. They are not approved tasks.

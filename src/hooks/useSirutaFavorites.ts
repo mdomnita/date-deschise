@@ -25,14 +25,16 @@ export function useSirutaFavorites() {
   )
 
   const toggleFavorite = useCallback((entry: LocalitateEntry) => {
-    setFavorites(prev => {
-      const next = prev.some(e => e.cod_siruta === entry.cod_siruta)
-        ? prev.filter(e => e.cod_siruta !== entry.cod_siruta)
-        : [entry, ...prev]
+    const next = favorites.some(e => e.cod_siruta === entry.cod_siruta)
+      ? favorites.filter(e => e.cod_siruta !== entry.cod_siruta)
+      : [entry, ...favorites]
+    setFavorites(next)
+    try {
       save(next)
-      return next
-    })
-  }, [])
+    } catch {
+      // Persistence is optional; the in-memory favorite still updates.
+    }
+  }, [favorites])
 
   return { favorites, isFavorite, toggleFavorite }
 }

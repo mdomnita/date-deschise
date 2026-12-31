@@ -11,5 +11,6 @@ Verified from the repository source and configuration on 2026-12-31.
 - Quality scripts: `npm run lint` (ESLint), `npx tsc -b` (TypeScript check), `npm test -- --run` (Vitest), `npm run build` (TypeScript build plus Vite bundle), `npm run dev`, and `npm run preview`.
 - GitHub Actions CI validates pushes and pull requests targeting `main` with dependency caching, `npm ci`, lint, TypeScript, tests, and build. It does not deploy.
 - `.env.example` documents required `VITE_API_BASE_URL` and optional `VITE_MAP_API_KEY`, which is used in CARTO basemap tile URLs.
-- Initial tests cover the shared request utility, CAEN service URL/signal handling, and CAEN result-card rendering/favorite interaction. Service fetches are mocked.
+- Initial tests cover the shared request utility, CAEN service URL/signal handling, CAEN result-card rendering/favorite interaction, and CAEN/SIRUTA favorite persistence behavior including unavailable storage. Service fetches are mocked.
+- `docs/refactoring-plan.md` records the Phase 3 architecture audit and distinguishes the implemented favorite reliability fix from deferred proposals.
 - Dependencies are managed through `package.json` and `package-lock.json`.

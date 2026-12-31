@@ -26,7 +26,7 @@ Routes are declared directly in `src/App.tsx` with React Router `<Routes>` and `
 
 ## Components and hooks
 
-Reusable examples include `Navbar`, `Footer`, CAEN/SIRUTA search bars, result lists/cards and hierarchy explorers, `LocationMap` (used through `CompanyMap` and `PostalMap`), `FinancialsChart`, and `CompanyRepresentatives`. CAEN and SIRUTA pages combine their search/favorites hooks with these components. `usePostalMapPins` and `useAdresaMapPins` handle geocoding for postal result sets. Most other page state and fetching remains inside pages or page-local child components; there is no app-wide context/provider state in the current source.
+Reusable examples include `Navbar`, `Footer`, CAEN/SIRUTA search bars, result lists/cards and hierarchy explorers, `LocationMap` (used through `CompanyMap` and `PostalMap`), `FinancialsChart`, and `CompanyRepresentatives`. CAEN and SIRUTA pages combine their search/favorites hooks with these components. Favorite hooks keep the current selection in React state and attempt localStorage persistence separately; storage failure does not block the in-memory toggle. `usePostalMapPins` and `useAdresaMapPins` handle geocoding for postal result sets. Most other page state and fetching remains inside pages or page-local child components; there is no app-wide context/provider state in the current source.
 
 ## Styling and visualizations
 

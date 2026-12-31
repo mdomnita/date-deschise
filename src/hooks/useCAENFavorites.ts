@@ -25,14 +25,16 @@ export function useCAENFavorites() {
   )
 
   const toggleFavorite = useCallback((entry: CAENEntry) => {
-    setFavorites(prev => {
-      const next = prev.some(e => e.cod_caen === entry.cod_caen)
-        ? prev.filter(e => e.cod_caen !== entry.cod_caen)
-        : [entry, ...prev]
+    const next = favorites.some(e => e.cod_caen === entry.cod_caen)
+      ? favorites.filter(e => e.cod_caen !== entry.cod_caen)
+      : [entry, ...favorites]
+    setFavorites(next)
+    try {
       save(next)
-      return next
-    })
-  }, [])
+    } catch {
+      // Persistence is optional; the in-memory favorite still updates.
+    }
+  }, [favorites])
 
   return { favorites, isFavorite, toggleFavorite }
 }

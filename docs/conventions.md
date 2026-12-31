@@ -12,4 +12,6 @@
 
 ## Existing validation
 
-`npm run lint` runs ESLint over the repository. `npm run build` runs TypeScript project build (`tsc -b`) followed by the Vite production build. There is no configured test runner or test script in `package.json` at present.
+`npm run lint` runs ESLint over the repository. `npx tsc -b` checks TypeScript projects. `npm test -- --run` runs Vitest once, and `npm run build` runs TypeScript project build followed by the Vite production build.
+
+Automated tests use Vitest. Keep request utility and service tests under `src/services/__tests__/`; mock `fetch` so they never contact the production API. Put React DOM tests under `src/components/__tests__/` and use React Testing Library with jsdom. Use descriptive tests for user-visible behavior and externally observable request behavior rather than implementation details.

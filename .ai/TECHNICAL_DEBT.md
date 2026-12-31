@@ -2,12 +2,12 @@
 
 Verified observations from source/configuration on 2026-12-31:
 
-- Domain services repeat `fetch`, `response.ok` checks, and HTTP error construction. There is no shared request client or centralized error policy.
-- API JSON is returned directly from `res.json()` under compile-time TypeScript types; there is no runtime payload validation.
-- `useCAENSearch` creates an `AbortController`, but `searchCAEN` accepts no signal and the request does not use it. `useSirutaSearch` also does not cancel in-flight requests. This can allow stale results during rapid changes.
+- API JSON is returned under compile-time TypeScript types; there is no runtime payload shape validation.
 - Error, retry, and loading state handling varies among pages and hooks; this is existing implementation variation, not evidence that every screen is defective.
-- There is no test runner/test script and no GitHub Actions workflow in the repository inventory, so automated regression coverage and repository CI are absent here.
-- `.env.example` supplies `https://some-api.com` as `VITE_API_BASE_URL`, which is a placeholder rather than the public API URL described in README. It also lists `VITE_MAP_API_KEY`, which source search did not find being read.
+- Initial automated coverage is deliberately narrow; most pages, hooks, and service endpoints do not yet have tests.
+- The shared request utility standardizes fetch and errors, but domain UIs still map errors differently and the utility does not validate JSON payload shapes.
+- `npm run lint` currently reports 13 existing `react-hooks/set-state-in-effect` errors and one `react-hooks/exhaustive-deps` warning. CI runs the remaining checks after lint so their results remain visible, but the lint step still fails until those findings are addressed.
+- `npm ci` reported 24 dependency audit findings (1 low, 12 moderate, 8 high, 3 critical). The dependency tree needs a separate review before attempting upgrades.
 - CAEN and SIRUTA favorites persist to localStorage; malformed JSON is handled during load, but the write path is not guarded against storage errors.
 - `FirmePage.tsx` and `FirmaDetailPage.tsx` contain similarly named company-detail presentation helpers, indicating possible duplication; verify behavior before considering extraction.
 - `DocsPage.tsx` is a large single source file containing extensive endpoint documentation sections. Its content can drift from service behavior and should be checked when endpoints change.

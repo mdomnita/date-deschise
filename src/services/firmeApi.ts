@@ -1,56 +1,46 @@
-import type { CompanySearchResponse, CompanyAutocompleteResponse, CompanyOut, BilantResponse, CompanyFinancialsResponse, CompanyFinancialsData, CompanyCaenResponse, CompanyRepresentativesResponse } from '../types/firme'
+import type {
+  CompanySearchResponse,
+  CompanyAutocompleteResponse,
+  CompanyOut,
+  BilantResponse,
+  CompanyFinancialsResponse,
+  CompanyFinancialsData,
+  CompanyCaenResponse,
+  CompanyRepresentativesResponse,
+} from '../types/firme'
+import { apiRequest } from './apiRequest'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL as string
-
-export async function searchCompanii(q: string, limit = 1): Promise<CompanySearchResponse> {
-  const res = await fetch(`${BASE_URL}/companii/search?q=${encodeURIComponent(q)}&limit=${limit}`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+export function searchCompanii(q: string, limit = 1, signal?: AbortSignal): Promise<CompanySearchResponse> {
+  const params = new URLSearchParams({ q, limit: String(limit) })
+  return apiRequest(`/companii/search?${params}`, signal)
 }
 
-export async function autocompleteCompanii(
-  q: string,
-  limit = 10,
-  signal?: AbortSignal,
-): Promise<CompanyAutocompleteResponse> {
-  const res = await fetch(
-    `${BASE_URL}/companii/autocomplete?q=${encodeURIComponent(q)}&limit=${limit}`,
-    { signal },
-  )
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+export function autocompleteCompanii(q: string, limit = 10, signal?: AbortSignal): Promise<CompanyAutocompleteResponse> {
+  const params = new URLSearchParams({ q, limit: String(limit) })
+  return apiRequest(`/companii/autocomplete?${params}`, signal)
 }
 
-export async function getCompanie(cui: number | string): Promise<CompanyOut> {
-  const res = await fetch(`${BASE_URL}/companii/${cui}`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+export function getCompanie(cui: number | string, signal?: AbortSignal): Promise<CompanyOut> {
+  return apiRequest(`/companii/${encodeURIComponent(String(cui))}`, signal)
 }
 
-export async function getCompanieCaen(cui: number | string): Promise<CompanyCaenResponse> {
-  const res = await fetch(`${BASE_URL}/companii/${cui}/caen`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+export function getCompanieCaen(cui: number | string, signal?: AbortSignal): Promise<CompanyCaenResponse> {
+  return apiRequest(`/companii/${encodeURIComponent(String(cui))}/caen`, signal)
 }
 
-export async function getCompanyRepresentatives(cui: number | string): Promise<CompanyRepresentativesResponse> {
-  const res = await fetch(`${BASE_URL}/companii/${cui}/representatives`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+export function getCompanyRepresentatives(cui: number | string, signal?: AbortSignal): Promise<CompanyRepresentativesResponse> {
+  return apiRequest(`/companii/${encodeURIComponent(String(cui))}/representatives`, signal)
 }
 
-export async function getBilant(cui: number | string, ani?: number[]): Promise<BilantResponse> {
+export function getBilant(cui: number | string, ani?: number[], signal?: AbortSignal): Promise<BilantResponse> {
+  const encodedCui = encodeURIComponent(String(cui))
   if (!ani || ani.length === 0) {
-    const res = await fetch(`${BASE_URL}/companii/${cui}/bilant/ultimul-an`)
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    return res.json()
+    return apiRequest(`/companii/${encodedCui}/bilant/ultimul-an`, signal)
   }
 
   const params = new URLSearchParams()
   ani.forEach(an => params.append('ani', String(an)))
-  const res = await fetch(`${BASE_URL}/companii/${cui}/bilant?${params.toString()}`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+  return apiRequest(`/companii/${encodedCui}/bilant?${params}`, signal)
 }
 
 export interface FinanciarQuery {
@@ -59,7 +49,11 @@ export interface FinanciarQuery {
   anEnd?: number
 }
 
-export async function getFinanciar(cui: number | string, query?: FinanciarQuery): Promise<CompanyFinancialsResponse> {
+export function getFinanciar(
+  cui: number | string,
+  query?: FinanciarQuery,
+  signal?: AbortSignal,
+): Promise<CompanyFinancialsResponse> {
   const params = new URLSearchParams()
   if (query?.ani && query.ani.length > 0) {
     query.ani.forEach(an => params.append('ani', String(an)))
@@ -67,29 +61,28 @@ export async function getFinanciar(cui: number | string, query?: FinanciarQuery)
     if (query?.anStart != null) params.append('an_start', String(query.anStart))
     if (query?.anEnd != null) params.append('an_end', String(query.anEnd))
   }
-  const qs = params.toString() ? `?${params.toString()}` : ''
-  const res = await fetch(`${BASE_URL}/companii/${cui}/financiar${qs}`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+  const qs = params.toString() ? `?${params}` : ''
+  return apiRequest(`/companii/${encodeURIComponent(String(cui))}/financiar${qs}`, signal)
 }
 
-// Indicatori financiari stocati (rapid); doar daca nu exista date stocate se
-// interogheaza bilantul live de la ANAF ca alternativa.
-export async function getCompanyFinancials(cui: number | string, query?: FinanciarQuery): Promise<CompanyFinancialsData> {
+export async function getCompanyFinancials(
+  cui: number | string,
+  query?: FinanciarQuery,
+  signal?: AbortSignal,
+): Promise<CompanyFinancialsData> {
   try {
-    const data = await getFinanciar(cui, query)
+    const data = await getFinanciar(cui, query, signal)
     return { ...data, warning: null }
   } catch (err) {
-    if (!(err instanceof Error) || err.message !== 'HTTP 404') throw err
+    if (signal?.aborted || !(err instanceof Error) || err.message !== 'HTTP 404') throw err
 
-    // /bilant nu suporta an_start/an_end, doar o lista explicita de ani.
     const ani = query?.ani && query.ani.length > 0
       ? query.ani
       : query?.anStart != null && query?.anEnd != null
         ? Array.from({ length: query.anEnd - query.anStart + 1 }, (_, i) => query.anStart! + i)
         : undefined
 
-    const bilant = await getBilant(cui, ani)
+    const bilant = await getBilant(cui, ani, signal)
     return {
       cui: bilant.cui,
       name: bilant.name,

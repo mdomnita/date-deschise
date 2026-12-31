@@ -12,7 +12,7 @@
 
 ## Validation and docs
 
-- Run `npm run lint` and `npm run build` when possible. Use an existing test setup only if one is configured; currently no test runner exists.
+- Run `npm run lint`, `npx tsc -b`, `npm test -- --run`, and `npm run build` when possible.
 - Update documentation if the fix changes verified behavior or guidance. Check links and report manual/API checks separately from automated checks.
 
 ## Completion criteria

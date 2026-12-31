@@ -60,34 +60,34 @@ export function FirmaDetailPage() {
   useEffect(() => {
     if (!cui) return
     const cuiValue = cui
-    let cancelled = false
+    const controller = new AbortController()
 
     async function load() {
       setLoading(true)
       setError(null)
       try {
-        const data = await getCompanie(cuiValue)
-        if (!cancelled) setCompany(data)
+        const data = await getCompanie(cuiValue, controller.signal)
+        if (!controller.signal.aborted) setCompany(data)
       } catch {
-        if (!cancelled) setError('Firma nu a putut fi încărcată. Verifică CUI-ul și încearcă din nou.')
+        if (!controller.signal.aborted) setError('Firma nu a putut fi încărcată. Verifică CUI-ul și încearcă din nou.')
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     async function loadCaen() {
       setCaen(null)
       try {
-        const data = await getCompanieCaen(cuiValue)
-        if (!cancelled) setCaen(data)
+        const data = await getCompanieCaen(cuiValue, controller.signal)
+        if (!controller.signal.aborted) setCaen(data)
       } catch {
-        if (!cancelled) setCaen(null)
+        if (!controller.signal.aborted) setCaen(null)
       }
     }
 
     void load()
     void loadCaen()
-    return () => { cancelled = true }
+    return () => controller.abort()
   }, [cui])
 
   return (

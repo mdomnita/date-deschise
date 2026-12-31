@@ -16,19 +16,19 @@ export function CompanyRepresentatives({
   const [representatives, setRepresentatives] = useState(initialRepresentatives ?? [])
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
 
     async function loadRepresentatives() {
       try {
-        const data = await getCompanyRepresentatives(cui)
-        if (!cancelled) setRepresentatives(data.representatives)
+        const data = await getCompanyRepresentatives(cui, controller.signal)
+        if (!controller.signal.aborted) setRepresentatives(data.representatives)
       } catch {
         // Keep representatives embedded in the company response as a fallback.
       }
     }
 
     void loadRepresentatives()
-    return () => { cancelled = true }
+    return () => controller.abort()
   }, [cui, initialRepresentatives])
 
   if (representatives.length === 0) return null

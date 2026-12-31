@@ -170,12 +170,15 @@ function CalendarTab() {
 
   useEffect(() => {
     let cancelled = false
+    const controller = new AbortController()
     setLoading(true)
     setError(null)
 
     async function load() {
       try {
-        const data = luna === null ? await getZileLibere() : await getZileLibereByLuna(luna)
+        const data = luna === null
+          ? await getZileLibere(controller.signal)
+          : await getZileLibereByLuna(luna, controller.signal)
         if (!cancelled) setZile(data)
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : 'Eroare necunoscută')
@@ -185,7 +188,7 @@ function CalendarTab() {
     }
 
     load()
-    return () => { cancelled = true }
+    return () => { cancelled = true; controller.abort() }
   }, [luna, retryToken])
 
   const today = todayStr()
@@ -348,12 +351,16 @@ function CalendarVizualTab() {
 
   useEffect(() => {
     let cancelled = false
+    const controller = new AbortController()
     setLoading(true)
     setError(null)
 
     async function load() {
       try {
-        const [zileData, puntiData] = await Promise.all([getZileLibere(), getPunti()])
+        const [zileData, puntiData] = await Promise.all([
+          getZileLibere(controller.signal),
+          getPunti(4, 3, controller.signal),
+        ])
         if (!cancelled) {
           setZile(zileData)
           setPunti(puntiData)
@@ -366,7 +373,7 @@ function CalendarVizualTab() {
     }
 
     load()
-    return () => { cancelled = true }
+    return () => { cancelled = true; controller.abort() }
   }, [retryToken])
 
   const an = zile.length > 0 ? parseInt(zile[0].data.split('-')[0], 10) : new Date().getFullYear()
@@ -501,12 +508,13 @@ function PuntiTab() {
 
   useEffect(() => {
     let cancelled = false
+    const controller = new AbortController()
     setLoading(true)
     setError(null)
 
     async function load() {
       try {
-        const data = await getPunti()
+        const data = await getPunti(4, 3, controller.signal)
         if (!cancelled) setPunti(data)
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : 'Eroare necunoscută')
@@ -516,7 +524,7 @@ function PuntiTab() {
     }
 
     load()
-    return () => { cancelled = true }
+    return () => { cancelled = true; controller.abort() }
   }, [retryToken])
 
   const optiuniZile = [...new Set(punti.map(p => p.zile_concediu_necesare))].sort((a, b) => a - b)

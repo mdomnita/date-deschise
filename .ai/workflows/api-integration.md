@@ -13,7 +13,7 @@
 
 ## Validation and docs
 
-- Run `npm run lint` and `npm run build`; manually exercise the endpoint only with a usable API configuration. The repository currently has no test runner.
+- Run `npm run lint`, `npx tsc -b`, `npm test -- --run`, and `npm run build`; manually exercise the endpoint only with a usable API configuration.
 - Update API/domain/architecture docs and state records to match implemented behavior. Keep the app's API docs in sync if their content is affected.
 
 ## Completion criteria

@@ -62,20 +62,20 @@ function CompanyDetail({ company }: { company: CompanyOut }) {
   const [caen, setCaen] = useState<CompanyCaenResponse | null>(null)
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
 
     async function loadCaen() {
       setCaen(null)
       try {
-        const data = await getCompanieCaen(company.cui)
-        if (!cancelled) setCaen(data)
+        const data = await getCompanieCaen(company.cui, controller.signal)
+        if (!controller.signal.aborted) setCaen(data)
       } catch {
-        if (!cancelled) setCaen(null)
+        if (!controller.signal.aborted) setCaen(null)
       }
     }
 
     void loadCaen()
-    return () => { cancelled = true }
+    return () => controller.abort()
   }, [company.cui])
 
   return (
@@ -264,8 +264,10 @@ export function FirmePage() {
       void (async () => {
         try {
           const data = await autocompleteCompanii(q, 8, controller.signal)
-          setAutocompleteResults(data.results)
-          setAutocompleteActiveIndex(-1)
+          if (!controller.signal.aborted) {
+            setAutocompleteResults(data.results)
+            setAutocompleteActiveIndex(-1)
+          }
         } catch (err) {
           if (err instanceof Error && err.name !== 'AbortError') {
             if (err.message === 'HTTP 429') {
@@ -276,7 +278,7 @@ export function FirmePage() {
             setAutocompleteResults([])
           }
         } finally {
-          setAutocompleteLoading(false)
+          if (!controller.signal.aborted) setAutocompleteLoading(false)
         }
       })()
     }, 500)
@@ -296,7 +298,8 @@ export function FirmePage() {
 
   async function runSearch(q: string, searchMode: SearchMode) {
     abortRef.current?.abort()
-    abortRef.current = new AbortController()
+    const controller = new AbortController()
+    abortRef.current = controller
 
     setLoading(true)
     setError(null)
@@ -306,10 +309,12 @@ export function FirmePage() {
 
     try {
       if (searchMode === 'cui') {
-        const data = await getCompanie(q)
+        const data = await getCompanie(q, controller.signal)
+        if (controller.signal.aborted) return
         setCompany(data)
       } else {
-        const { results } = await searchCompanii(q, 10)
+        const { results } = await searchCompanii(q, 10, controller.signal)
+        if (controller.signal.aborted) return
         if (results.length === 0) {
           setNotFound(true)
         } else {
@@ -317,6 +322,7 @@ export function FirmePage() {
         }
       }
     } catch (err) {
+      if (controller.signal.aborted) return
       if (err instanceof Error && err.name !== 'AbortError') {
         if (searchMode === 'cui') {
           setError('Firma cu acest CUI nu a fost găsită sau a apărut o eroare.')
@@ -325,11 +331,12 @@ export function FirmePage() {
         }
       }
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) setLoading(false)
     }
   }
 
   useEffect(() => () => {
+    abortRef.current?.abort()
     autocompleteAbortRef.current?.abort()
     if (autocompleteDebounceRef.current) {
       clearTimeout(autocompleteDebounceRef.current)
@@ -416,22 +423,25 @@ export function FirmePage() {
     setAutocompleteOpen(false)
 
     abortRef.current?.abort()
-    abortRef.current = new AbortController()
+    const controller = new AbortController()
+    abortRef.current = controller
 
     setLoading(true)
     setError(null)
     setNotFound(false)
 
     try {
-      const data = await getCompanie(cui)
+      const data = await getCompanie(cui, controller.signal)
+      if (controller.signal.aborted) return
       setCompany(data)
       setResults([])
     } catch (err) {
+      if (controller.signal.aborted) return
       if (err instanceof Error && err.name !== 'AbortError') {
         setError('Firma cu acest CUI nu a fost găsită sau a apărut o eroare.')
       }
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) setLoading(false)
     }
   }
 

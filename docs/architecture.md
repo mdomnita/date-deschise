@@ -4,7 +4,7 @@
 
 `src/main.tsx` mounts `App` under React `StrictMode` and imports the global stylesheet. `src/App.tsx` owns the `BrowserRouter`, the route-to-page table, shared `Navbar` and `Footer`, and a small effect that updates `document.title` from the pathname. Each route renders a page; pages own domain screens and often their local request, form, tab, and display state.
 
-Data generally flows from a page or hook to a domain function in `src/services/`, through browser `fetch` to the external API, and back as JSON typed by interfaces in `src/types/`. Services reject non-OK HTTP responses. The types describe expected payloads but do not validate JSON at runtime. UI code handles loading, errors, empty results, and domain-specific fallback behavior. There is no shared API client, cache, or global server-state layer.
+Data generally flows from a page or hook to a domain function in `src/services/`, through the shared request utility to browser `fetch`, and back as JSON typed by interfaces in `src/types/`. The utility centralizes configured caen-api.ro base URL resolution, JSON parsing, HTTP/network/invalid-JSON errors, and optional abort signals. The types describe expected payloads but do not validate JSON shape at runtime. UI code handles loading, errors, empty results, and domain-specific fallback behavior. There is no request cache or global server-state layer.
 
 ## Source directories
 
@@ -12,7 +12,7 @@ Data generally flows from a page or hook to a domain function in `src/services/`
 | --- | --- |
 | `src/pages/` | Route-level screens and screen-specific UI/state. |
 | `src/components/` | Shared or domain-reusable UI, including search/result UI, maps, charts, navigation, and footer. |
-| `src/services/` | API fetch functions by domain and ArcGIS geocoding integration. |
+| `src/services/` | Domain API functions, the shared request utility, and ArcGIS geocoding integration. |
 | `src/types/` | TypeScript interfaces for API payloads and app-side map data. |
 | `src/hooks/` | Reusable stateful logic for CAEN/SIRUTA search and favorites and postal map pins. |
 | `src/lib/` | Small pure helpers for postal formatting and HTML escaping. |

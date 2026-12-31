@@ -57,28 +57,28 @@ export function SirutaHierarchyExplorer({ isFavorite, onToggleFavorite }: Props)
   const [selectedJudet, setSelectedJudet] = useState<Judet | null>(null)
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
 
     async function fetch() {
       setLoading(true)
       setError(null)
       try {
         if (!selectedJudet) {
-          const data = await getJudete()
-          if (!cancelled) setView({ kind: 'judete', data })
+          const data = await getJudete(controller.signal)
+          if (!controller.signal.aborted) setView({ kind: 'judete', data })
         } else {
-          const data = await getLocalitatiByJudet(selectedJudet.cod_judet)
-          if (!cancelled) setView({ kind: 'localitati', judet: selectedJudet, data })
+          const data = await getLocalitatiByJudet(selectedJudet.cod_judet, controller.signal)
+          if (!controller.signal.aborted) setView({ kind: 'localitati', judet: selectedJudet, data })
         }
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Eroare necunoscută')
+        if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Eroare necunoscută')
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     fetch()
-    return () => { cancelled = true }
+    return () => controller.abort()
   }, [selectedJudet, retryToken])
 
   function selectJudet(judet: Judet) {

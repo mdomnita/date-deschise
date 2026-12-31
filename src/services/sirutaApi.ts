@@ -1,32 +1,24 @@
 import type { LocalitateEntry, LocalitateSearchResponse, Judet } from '../types/siruta'
+import { apiRequest } from './apiRequest'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL as string
-
-export async function searchLocalitati(
+export function searchLocalitati(
   query: string,
   limit = 50,
   offset = 0,
+  signal?: AbortSignal,
 ): Promise<LocalitateSearchResponse> {
   const params = new URLSearchParams({ q: query, limit: String(limit), offset: String(offset) })
-  const res = await fetch(`${BASE_URL}/siruta/cautare?${params}`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+  return apiRequest(`/siruta/cautare?${params}`, signal)
 }
 
-export async function getLocalitate(cod: number): Promise<LocalitateEntry> {
-  const res = await fetch(`${BASE_URL}/siruta/localitate/${cod}`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+export function getLocalitate(cod: number, signal?: AbortSignal): Promise<LocalitateEntry> {
+  return apiRequest(`/siruta/localitate/${cod}`, signal)
 }
 
-export async function getJudete(): Promise<Judet[]> {
-  const res = await fetch(`${BASE_URL}/siruta/judete`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+export function getJudete(signal?: AbortSignal): Promise<Judet[]> {
+  return apiRequest('/siruta/judete', signal)
 }
 
-export async function getLocalitatiByJudet(codJudet: number): Promise<LocalitateEntry[]> {
-  const res = await fetch(`${BASE_URL}/siruta/judet/${codJudet}`)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.json()
+export function getLocalitatiByJudet(codJudet: number, signal?: AbortSignal): Promise<LocalitateEntry[]> {
+  return apiRequest(`/siruta/judet/${codJudet}`, signal)
 }

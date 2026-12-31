@@ -57,7 +57,8 @@ export function DateFinanciarePage() {
 
   async function fetchFinancials(cuiValue: string, anStartValue: string, anEndValue: string) {
     abortRef.current?.abort()
-    abortRef.current = new AbortController()
+    const controller = new AbortController()
+    abortRef.current = controller
 
     setLoading(true)
     setError(null)
@@ -69,14 +70,18 @@ export function DateFinanciarePage() {
       const data = await getCompanyFinancials(cuiValue, {
         anStart: Number.isFinite(start) ? start : undefined,
         anEnd: Number.isFinite(end) ? end : undefined,
-      })
+      }, controller.signal)
+      if (controller.signal.aborted) return
       setResult(data)
     } catch {
+      if (controller.signal.aborted) return
       setError('Nu s-au putut obține datele financiare. Verifică CUI-ul și încearcă din nou.')
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) setLoading(false)
     }
   }
+
+  useEffect(() => () => abortRef.current?.abort(), [])
 
   useEffect(() => {
     if (initialCui) {

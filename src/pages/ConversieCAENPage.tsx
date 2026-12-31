@@ -93,7 +93,8 @@ export function ConversieCAENPage() {
 
   async function runConversion(codValue: string, versiuneValue: Versiune) {
     abortRef.current?.abort()
-    abortRef.current = new AbortController()
+    const controller = new AbortController()
+    abortRef.current = controller
 
     setLoading(true)
     setError(null)
@@ -103,11 +104,13 @@ export function ConversieCAENPage() {
     try {
       const data =
         versiuneValue === 'v2'
-          ? await getCAENv2ByCode(codValue)
-          : await getCAENv3Predecesori(codValue)
+          ? await getCAENv2ByCode(codValue, controller.signal)
+          : await getCAENv3Predecesori(codValue, controller.signal)
+      if (controller.signal.aborted) return
       setResult(data)
       setResultVersiune(versiuneValue)
     } catch (err) {
+      if (controller.signal.aborted) return
       if (err instanceof Error && err.message === 'HTTP 404') {
         setNotFound(true)
         setResultVersiune(versiuneValue)
@@ -115,9 +118,11 @@ export function ConversieCAENPage() {
         setError('Nu s-au putut obține datele de corespondență. Încearcă din nou.')
       }
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) setLoading(false)
     }
   }
+
+  useEffect(() => () => abortRef.current?.abort(), [])
 
   useEffect(() => {
     const trimmed = normalizeCod(initialCod)

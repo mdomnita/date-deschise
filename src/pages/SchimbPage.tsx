@@ -415,11 +415,13 @@ function RatesChartSection({ valuta }: { valuta: string }) {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    const controller = new AbortController()
     setLoading(true)
     setError(null)
-    getIstoricCurs(valuta, dateNDaysAgo(periodDays), localToday())
-      .then(d => { setData(d); setLoading(false) })
-      .catch(() => { setError('Nu s-a putut încărca evoluția cursului.'); setLoading(false) })
+    getIstoricCurs(valuta, dateNDaysAgo(periodDays), localToday(), controller.signal)
+      .then(d => { if (!controller.signal.aborted) { setData(d); setLoading(false) } })
+      .catch(() => { if (!controller.signal.aborted) { setError('Nu s-a putut încărca evoluția cursului.'); setLoading(false) } })
+    return () => controller.abort()
   }, [valuta, periodDays])
 
   const latest = data[data.length - 1]
@@ -761,20 +763,31 @@ export function SchimbPage() {
 
   const converterRef = useRef<HTMLDivElement>(null)
   const tableRef = useRef<HTMLDivElement>(null)
+  const ratesAbortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
-    getValute()
-      .then(data => { setAllValute(data); setLoading(false) })
-      .catch(() => { setError('Nu s-au putut încărca cursurile valutare.'); setLoading(false) })
+    const controller = new AbortController()
+    ratesAbortRef.current = controller
+    getValute(controller.signal)
+      .then(data => { if (!controller.signal.aborted) { setAllValute(data); setLoading(false) } })
+      .catch(() => { if (!controller.signal.aborted) { setError('Nu s-au putut încărca cursurile valutare.'); setLoading(false) } })
+    return () => controller.abort()
   }, [])
 
+  useEffect(() => () => ratesAbortRef.current?.abort(), [])
+
   function handleRefresh() {
+    ratesAbortRef.current?.abort()
+    const controller = new AbortController()
+    ratesAbortRef.current = controller
     setLoading(true)
     setError(null)
-    const request = selectedDate === localToday() ? getValute() : getValuteByData(selectedDate)
+    const request = selectedDate === localToday()
+      ? getValute(controller.signal)
+      : getValuteByData(selectedDate, controller.signal)
     request
-      .then(data => { setAllValute(data); setLoading(false) })
-      .catch(() => { setError('Nu s-au putut încărca cursurile valutare.'); setLoading(false) })
+      .then(data => { if (!controller.signal.aborted) { setAllValute(data); setLoading(false) } })
+      .catch(() => { if (!controller.signal.aborted) { setError('Nu s-au putut încărca cursurile valutare.'); setLoading(false) } })
   }
 
   function handleConvert(currency: string) {

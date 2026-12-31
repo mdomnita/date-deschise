@@ -102,7 +102,7 @@ export function CAENHierarchyExplorer({ isFavorite, onToggleFavorite }: Props) {
   const [retryToken, setRetryToken] = useState(0)
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
 
     async function fetchItems() {
       setLoading(true)
@@ -110,27 +110,27 @@ export function CAENHierarchyExplorer({ isFavorite, onToggleFavorite }: Props) {
       try {
         let next: ItemsState
         if (path.length === 0) {
-          next = { kind: 'sections', data: await getSectiuni() }
+          next = { kind: 'sections', data: await getSectiuni(controller.signal) }
         } else {
           const last = path[path.length - 1]
           if (last.level === 'section') {
-            next = { kind: 'divisions', data: await getDiviziuni(last.cod) }
+            next = { kind: 'divisions', data: await getDiviziuni(last.cod, controller.signal) }
           } else if (last.level === 'division') {
-            next = { kind: 'groups', data: await getGrupe(last.cod) }
+            next = { kind: 'groups', data: await getGrupe(last.cod, controller.signal) }
           } else {
-            next = { kind: 'classes', data: await getClase(last.cod) }
+            next = { kind: 'classes', data: await getClase(last.cod, controller.signal) }
           }
         }
-        if (!cancelled) setItems(next)
+        if (!controller.signal.aborted) setItems(next)
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Eroare necunoscută')
+        if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Eroare necunoscută')
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     fetchItems()
-    return () => { cancelled = true }
+    return () => controller.abort()
   }, [path, retryToken])
 
   function drillInto(item: { cod: string; denumire: string }, level: PathItem['level']) {

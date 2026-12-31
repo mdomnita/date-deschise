@@ -1,4 +1,5 @@
 import type { AdresaCandidate, CodPostalEntry } from '../types/postal'
+import { isAbortError, requestJson } from './apiRequest'
 
 const ARCGIS_FIND_CANDIDATES_URL =
   'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates'
@@ -55,9 +56,12 @@ export async function geocodeAddress(
   })
 
   try {
-    const res = await fetch(`${ARCGIS_FIND_CANDIDATES_URL}?${params}`, { signal })
-    if (!res.ok) return null
-    const data = await res.json()
+    const data = await requestJson<{
+      candidates?: Array<{
+        location?: { x: number; y: number }
+        attributes?: { Addr_type?: string; Match_addr?: string }
+      }>
+    }>(`${ARCGIS_FIND_CANDIDATES_URL}?${params}`, signal)
     const candidate = data.candidates?.[0]
     if (!candidate?.location) return null
 
@@ -65,7 +69,7 @@ export async function geocodeAddress(
     // instead of returning no candidates when the street can't be resolved — reject
     // those fallbacks when a street was actually requested, so we never plot a
     // generic locality pin as if it were the real address.
-    if (query.hasStreet && !STREET_LEVEL_ADDR_TYPES.has(candidate.attributes?.Addr_type)) {
+    if (query.hasStreet && !STREET_LEVEL_ADDR_TYPES.has(candidate.attributes?.Addr_type ?? '')) {
       return null
     }
 
@@ -75,7 +79,7 @@ export async function geocodeAddress(
       matchAddress: candidate.attributes?.Match_addr ?? '',
     }
   } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') throw err
+    if (isAbortError(err)) throw err
     return null
   }
 }

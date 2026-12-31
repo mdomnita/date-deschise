@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { cautaCoduriPostale, getCodPostal, rezolvaAdresa } from '../services/postalApi'
 import { numarRangeLabel } from '../lib/postalFormat'
 import { usePostalMapPins } from '../hooks/usePostalMapPins'
@@ -101,23 +101,31 @@ function AdresaSearchSection() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [candidates, setCandidates] = useState<AdresaCandidate[] | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
   const { pins, notFound, geocoding, truncatedCount } = useAdresaMapPins(candidates)
+
+  useEffect(() => () => abortRef.current?.abort(), [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     const trimmed = adresa.trim()
     if (!trimmed) return
 
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
     setLoading(true)
     setError(null)
     setCandidates(null)
     try {
-      const data = await rezolvaAdresa(trimmed)
+      const data = await rezolvaAdresa(trimmed, controller.signal)
+      if (controller.signal.aborted) return
       setCandidates(data.candidates)
     } catch {
+      if (controller.signal.aborted) return
       setError('Nu s-a putut rezolva adresa. Încearcă din nou.')
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) setLoading(false)
     }
   }
 
@@ -212,7 +220,10 @@ function ComponenteSearchSection() {
   const [validationError, setValidationError] = useState<string | null>(null)
   const [results, setResults] = useState<CodPostalEntry[] | null>(null)
   const [total, setTotal] = useState(0)
+  const abortRef = useRef<AbortController | null>(null)
   const { pins, notFound, geocoding, truncatedCount } = usePostalMapPins(results)
+
+  useEffect(() => () => abortRef.current?.abort(), [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -231,17 +242,22 @@ function ComponenteSearchSection() {
       limit: 30,
     }
 
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
     setLoading(true)
     setError(null)
     setResults(null)
     try {
-      const data = await cautaCoduriPostale(filters)
+      const data = await cautaCoduriPostale(filters, controller.signal)
+      if (controller.signal.aborted) return
       setResults(data.results)
       setTotal(data.total)
     } catch {
+      if (controller.signal.aborted) return
       setError('Nu s-a putut efectua căutarea. Încearcă din nou.')
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) setLoading(false)
     }
   }
 
@@ -387,28 +403,36 @@ function CodLookupSection() {
   const [error, setError] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [results, setResults] = useState<CodPostalEntry[] | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
   const { pins, notFound: mapNotFound, geocoding } = usePostalMapPins(results)
+
+  useEffect(() => () => abortRef.current?.abort(), [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     const trimmed = cod.trim()
     if (!trimmed) return
 
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
     setLoading(true)
     setError(null)
     setNotFound(false)
     setResults(null)
     try {
-      const data = await getCodPostal(trimmed)
+      const data = await getCodPostal(trimmed, controller.signal)
+      if (controller.signal.aborted) return
       setResults(data)
     } catch (err) {
+      if (controller.signal.aborted) return
       if (err instanceof Error && err.message === 'HTTP 404') {
         setNotFound(true)
       } else {
         setError('Nu s-a putut verifica codul poștal. Încearcă din nou.')
       }
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) setLoading(false)
     }
   }
 

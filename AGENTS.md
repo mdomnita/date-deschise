@@ -20,7 +20,7 @@ This file is the primary project-wide instruction source. Read it before editing
 
 ## Quality and documentation
 
-- No automated test framework or test script is currently configured. Do not claim tests were run. For changes, run the relevant existing checks when possible: `npm run lint` and `npm run build`; report any failure or skipped check. Add tests only when requested or when an established test setup exists.
+- Tests use Vitest, with React Testing Library and jsdom for component tests. Keep service tests deterministic by mocking `fetch` and never calling production APIs. Run `npm run lint`, `npx tsc -b`, `npm test -- --run`, and `npm run build`; report any failure or skipped check.
 - Update the relevant `docs/` page and `.ai/` state/workflow document when a change alters architecture, API contracts, conventions, or verified project state. Keep docs factual and concise; label proposals as proposals.
 - Definition of Done: requested scope is complete; no unrelated behavior/code was changed; docs reflect the result; applicable existing checks were run and their outcomes reported; no dead code or temporary artifacts remain.
 

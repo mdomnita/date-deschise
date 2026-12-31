@@ -12,7 +12,7 @@ Audit scope: the complete current `src/` tree, project instructions, architectur
 
 | Problem | Affected files | Why it matters | Proposed solution | Risk | Expected benefit | Existing test coverage | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `usePostalMapPins` and `useAdresaMapPins` repeat the abort lifecycle, sequential geocoding loop, pin/not-found state, and truncation logic. | `src/hooks/usePostalMapPins.ts`, `src/hooks/useAdresaMapPins.ts` | Bug fixes to cancellation or result handling can drift between the two flows. | Consider extracting only the shared lifecycle/iteration while keeping input-to-pin mapping domain-specific. | Medium | Less duplicated async behavior with domain differences visible. | No direct hook tests. | Deferred |
+| `usePostalMapPins` and `useAdresaMapPins` repeat the abort lifecycle, sequential geocoding loop, pin/not-found state, and truncation logic. | `src/hooks/usePostalMapPins.ts`, `src/hooks/useAdresaMapPins.ts` | Bug fixes to cancellation or result handling can drift between the two flows. | Consider extracting only the shared lifecycle/iteration while keeping input-to-pin mapping domain-specific. | Medium | Less duplicated async behavior with domain differences visible. | Phase 4A tests cover both hooks and the ArcGIS service. | Deferred after testing |
 | CAEN and SIRUTA hierarchy explorers duplicate skeleton, breadcrumb, empty, error/retry, and request-state rendering patterns. | `src/components/CAENHierarchyExplorer.tsx`, `src/components/SirutaHierarchyExplorer.tsx` | Parallel UI can diverge, but the data hierarchy and styling are domain-specific. | Extract small shared presentational primitives only if a concrete behavior change needs both; do not make a generic hierarchy framework. | Medium | Easier consistent state presentation. | No direct explorer tests. | Deferred |
 | Similar company detail helpers appear across search and detail pages. | `src/pages/FirmePage.tsx`, `src/pages/FirmaDetailPage.tsx` | Duplicated presentation may drift, while the contexts may have different fields and layout needs. | Compare exact rendered data and extract only helpers with identical semantics. | Medium | Reduced duplication if verified identical. | No company page tests. | Deferred |
 
@@ -31,3 +31,13 @@ Audit scope: the complete current `src/` tree, project instructions, architectur
 - Maps are centralized in `LocationMap`; `PostalMap` and `CompanyMap` adapt domain data and escape popup text before passing HTML. Keep this boundary in mind if adding map callers.
 - Charts are localized in `FinancialsChart` and transform financial rows before rendering. No correctness issue was established that justifies changing the visualization.
 - No dependency or route changes are proposed in this phase.
+
+## Phase 4A postal geocoding abstraction assessment
+
+The two hooks have the same outer lifecycle: cancel the previous effect, process up to a limit sequentially, collect pins and not-found entries, and suppress final state writes after abort. Their mapping rules are materially different:
+
+- `usePostalMapPins` geocodes every postal entry, keeps the backend entry ID, postal code, and `buildRuleLabel` output.
+- `useAdresaMapPins` uses backend coordinates when both are present; otherwise it geocodes. Its pin and not-found IDs are subset indexes, missing postal codes become an em dash, and labels use street or locality/county text.
+- Both treat ordinary geocode failures as not-found and abort errors as cancellation, but they pass different query builders and source fields.
+
+The tests now cover successful mapping, direct-coordinate reuse, incomplete/empty service responses, no-result mapping, failure mapping, limits, replacement cancellation, and unmount cancellation. A shared lifecycle helper could remove duplicated control flow, but would need callbacks or adapter configuration for query creation, optional coordinate reuse, ID/label mapping, and not-found mapping. That indirection would make each small hook harder to read at present. Keep the hooks separate until another concrete consumer appears or a repeated lifecycle bug demonstrates that centralization has enough benefit.

@@ -13,4 +13,5 @@ Verified from the repository source and configuration on 2026-12-31.
 - `.env.example` documents required `VITE_API_BASE_URL` and optional `VITE_MAP_API_KEY`, which is used in CARTO basemap tile URLs.
 - Initial tests cover the shared request utility, CAEN service URL/signal handling, CAEN result-card rendering/favorite interaction, and CAEN/SIRUTA favorite persistence behavior including unavailable storage. Service fetches are mocked.
 - `docs/refactoring-plan.md` records the Phase 3 architecture audit and distinguishes the implemented favorite reliability fix from deferred proposals.
+- Postal map hook tests cover sequential mapping, candidate coordinate reuse, limits, not-found/error handling, cancellation on replacement/unmount, and ArcGIS response parsing without external requests.
 - Dependencies are managed through `package.json` and `package-lock.json`.

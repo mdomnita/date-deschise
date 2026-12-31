@@ -10,6 +10,6 @@ Verified observations from source/configuration on 2026-12-31:
 - `npm ci` reported 24 dependency audit findings (1 low, 12 moderate, 8 high, 3 critical). The dependency tree needs a separate review before attempting upgrades.
 - `FirmePage.tsx` and `FirmaDetailPage.tsx` contain similarly named company-detail presentation helpers, indicating possible duplication; verify behavior before considering extraction.
 - `DocsPage.tsx` is a large single source file containing extensive endpoint documentation sections. Its content can drift from service behavior and should be checked when endpoints change.
-- The postal pin hooks duplicate parts of their async geocoding lifecycle. See `docs/refactoring-plan.md`; extraction remains deferred because the domain input mapping differs and neither hook has direct coverage yet.
+- The postal pin hooks duplicate parts of their async geocoding lifecycle. Phase 4A adds direct hook and ArcGIS service coverage; extraction remains deferred because backend-coordinate reuse, IDs, labels, and failure mapping differ. See `docs/refactoring-plan.md` for the assessment.
 
 These entries describe observed issues/opportunities. They are not approved tasks.

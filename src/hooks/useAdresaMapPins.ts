@@ -3,6 +3,9 @@ import { buildAddressQueryFromCandidate, geocodeAddress } from '../services/arcg
 import type { AdresaCandidate } from '../types/postal'
 import type { NotFoundEntry, PostalPin } from '../types/postalMap'
 
+const EMPTY_PINS: PostalPin[] = []
+const EMPTY_NOT_FOUND: NotFoundEntry[] = []
+
 function ruleLabelForCandidate(candidate: AdresaCandidate): string {
   if (candidate.strada) return candidate.strada
   return [candidate.localitate, candidate.judet].filter(Boolean).join(', ')
@@ -12,15 +15,14 @@ export function useAdresaMapPins(candidates: AdresaCandidate[] | null, limit = 1
   const abortRef = useRef<AbortController | null>(null)
   const [pins, setPins] = useState<PostalPin[]>([])
   const [notFound, setNotFound] = useState<NotFoundEntry[]>([])
-  const [geocoding, setGeocoding] = useState(false)
+  const [completedInput, setCompletedInput] = useState<{ candidates: AdresaCandidate[]; limit: number } | null>(null)
+  const geocoding = Boolean(candidates?.length)
+    && (completedInput?.candidates !== candidates || completedInput?.limit !== limit)
 
   useEffect(() => {
     abortRef.current?.abort()
 
     if (!candidates || candidates.length === 0) {
-      setPins([])
-      setNotFound([])
-      setGeocoding(false)
       return
     }
 
@@ -28,7 +30,6 @@ export function useAdresaMapPins(candidates: AdresaCandidate[] | null, limit = 1
     abortRef.current = controller
     const subset = candidates.slice(0, limit)
 
-    setGeocoding(true)
     ;(async () => {
       const newPins: PostalPin[] = []
       const newNotFound: NotFoundEntry[] = []
@@ -73,7 +74,7 @@ export function useAdresaMapPins(candidates: AdresaCandidate[] | null, limit = 1
       if (!controller.signal.aborted) {
         setPins(newPins)
         setNotFound(newNotFound)
-        setGeocoding(false)
+        setCompletedInput({ candidates, limit })
       }
     })()
 
@@ -81,9 +82,9 @@ export function useAdresaMapPins(candidates: AdresaCandidate[] | null, limit = 1
   }, [candidates, limit])
 
   return {
-    pins,
-    notFound,
-    geocoding,
+    pins: candidates?.length ? pins : EMPTY_PINS,
+    notFound: candidates?.length ? notFound : EMPTY_NOT_FOUND,
+    geocoding: Boolean(candidates?.length) && geocoding,
     truncatedCount: Math.max(0, (candidates?.length ?? 0) - limit),
   }
 }

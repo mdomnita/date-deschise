@@ -117,20 +117,25 @@ function ConvertorCard({
   onFromCurrencyChange: (currency: string) => void
 }) {
   const [amount, setAmount] = useState('100')
-  const [fromCurrency, setFromCurrency] = useState('EUR')
-  const [toCurrency, setToCurrency] = useState('RON')
+  const [currencySelection, setCurrencySelection] = useState(() => ({
+    seq: trigger?.seq ?? null,
+    from: trigger?.currency ?? 'EUR',
+    to: 'RON',
+  }))
   const [tvaPreset, setTvaPreset] = useState(21)
   const [customTva, setCustomTva] = useState('')
   const [useCustomTva, setUseCustomTva] = useState(false)
   const [includesTva, setIncludesTva] = useState(false)
   const [decimals, setDecimals] = useState(2)
 
-  useEffect(() => {
-    if (trigger) {
-      setFromCurrency(trigger.currency)
-      setToCurrency('RON')
-    }
-  }, [trigger])
+  const triggerSeq = trigger?.seq ?? null
+  const triggerMatchesSelection = currencySelection.seq === triggerSeq
+  const fromCurrency = triggerMatchesSelection ? currencySelection.from : trigger?.currency ?? 'EUR'
+  const toCurrency = triggerMatchesSelection ? currencySelection.to : 'RON'
+
+  function setCurrencies(from: string, to: string) {
+    setCurrencySelection({ seq: triggerSeq, from, to })
+  }
 
   useEffect(() => {
     onFromCurrencyChange(fromCurrency)
@@ -155,8 +160,7 @@ function ConvertorCard({
   }
 
   function swap() {
-    setFromCurrency(toCurrency)
-    setToCurrency(fromCurrency)
+    setCurrencies(toCurrency, fromCurrency)
   }
 
   const amountNum = parseFloat(amount.replace(',', '.'))
@@ -228,7 +232,7 @@ function ConvertorCard({
           <select
             id="convertor-from"
             value={fromCurrency}
-            onChange={e => setFromCurrency(e.target.value)}
+            onChange={e => setCurrencies(e.target.value, toCurrency)}
             className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
           >
             {allOptions.map(v => (
@@ -252,7 +256,7 @@ function ConvertorCard({
           <select
             id="convertor-to"
             value={toCurrency}
-            onChange={e => setToCurrency(e.target.value)}
+            onChange={e => setCurrencies(fromCurrency, e.target.value)}
             className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
           >
             {allOptions.map(v => (
@@ -410,19 +414,25 @@ const CHART_PERIODS: { label: string; days: number }[] = [
 
 function RatesChartSection({ valuta }: { valuta: string }) {
   const [periodDays, setPeriodDays] = useState(7)
-  const [data, setData] = useState<CursIstoricPunct[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [requestResult, setRequestResult] = useState<{
+    key: string
+    data: CursIstoricPunct[]
+    error: string | null
+  }>({ key: '', data: [], error: null })
+  const requestKey = `${valuta}:${periodDays}`
+  const data = requestResult.data
+  const loading = requestResult.key !== requestKey
+  const error = loading ? null : requestResult.error
 
   useEffect(() => {
     const controller = new AbortController()
-    setLoading(true)
-    setError(null)
     getIstoricCurs(valuta, dateNDaysAgo(periodDays), localToday(), controller.signal)
-      .then(d => { if (!controller.signal.aborted) { setData(d); setLoading(false) } })
-      .catch(() => { if (!controller.signal.aborted) { setError('Nu s-a putut încărca evoluția cursului.'); setLoading(false) } })
+      .then(d => {
+        if (!controller.signal.aborted) setRequestResult({ key: requestKey, data: d, error: null })
+      })
+      .catch(() => { if (!controller.signal.aborted) setRequestResult(current => ({ key: requestKey, data: current.data, error: 'Nu s-a putut încărca evoluția cursului.' })) })
     return () => controller.abort()
-  }, [valuta, periodDays])
+  }, [requestKey, valuta, periodDays])
 
   const latest = data[data.length - 1]
 

@@ -78,13 +78,16 @@ function DestinationCard({ item }: { item: DestinationItem }) {
 
 export function ConversieCAENPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const initialCod = searchParams.get('cod') ?? ''
-  const initialVersiune: Versiune = searchParams.get('versiune') === 'v3' ? 'v3' : 'v2'
+  const [initialParams] = useState(() => ({
+    cod: searchParams.get('cod') ?? '',
+    versiune: searchParams.get('versiune') === 'v3' ? 'v3' as const : 'v2' as const,
+  }))
+  const { cod: initialCod, versiune: initialVersiune } = initialParams
 
   const [cod, setCod] = useState(initialCod)
   const [versiune, setVersiune] = useState<Versiune>(initialVersiune)
   const [validationError, setValidationError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(() => isValidCod(normalizeCod(initialCod)))
   const [error, setError] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [result, setResult] = useState<CAENv2Detail | CAENv3Predecesori | null>(null)
@@ -126,11 +129,32 @@ export function ConversieCAENPage() {
 
   useEffect(() => {
     const trimmed = normalizeCod(initialCod)
-    if (trimmed && isValidCod(trimmed)) {
-      void runConversion(trimmed, initialVersiune)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    if (!trimmed || !isValidCod(trimmed)) return
+
+    const controller = new AbortController()
+    abortRef.current = controller
+    const request = initialVersiune === 'v2'
+      ? getCAENv2ByCode(trimmed, controller.signal)
+      : getCAENv3Predecesori(trimmed, controller.signal)
+    request
+      .then(data => {
+        if (controller.signal.aborted) return
+        setResult(data)
+        setResultVersiune(initialVersiune)
+      })
+      .catch(err => {
+        if (controller.signal.aborted) return
+        if (err instanceof Error && err.message === 'HTTP 404') {
+          setNotFound(true)
+          setResultVersiune(initialVersiune)
+        }
+        else setError('Nu s-au putut obÈ›ine datele de corespondenÈ›Äƒ. ÃŽncearcÄƒ din nou.')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [initialCod, initialVersiune])
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()

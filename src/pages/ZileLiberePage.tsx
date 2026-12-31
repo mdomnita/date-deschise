@@ -168,11 +168,21 @@ function CalendarTab() {
   const [error, setError] = useState<string | null>(null)
   const [retryToken, setRetryToken] = useState(0)
 
+  function retry() {
+    setError(null)
+    setLoading(true)
+    setRetryToken(token => token + 1)
+  }
+
+  function changeMonth(value: string) {
+    setError(null)
+    setLoading(true)
+    setLuna(value === '' ? null : parseInt(value, 10))
+  }
+
   useEffect(() => {
     let cancelled = false
     const controller = new AbortController()
-    setLoading(true)
-    setError(null)
 
     async function load() {
       try {
@@ -226,7 +236,7 @@ function CalendarTab() {
         <select
           id="calendar-luna-select"
           value={luna ?? ''}
-          onChange={e => setLuna(e.target.value === '' ? null : parseInt(e.target.value, 10))}
+          onChange={e => changeMonth(e.target.value)}
           className="shrink-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         >
           <option value="">Tot anul</option>
@@ -239,7 +249,7 @@ function CalendarTab() {
       {loading && <SkeletonRows />}
 
       {!loading && error && (
-        <ErrorState message={error} onRetry={() => setRetryToken(t => t + 1)} />
+        <ErrorState message={error} onRetry={retry} />
       )}
 
       {!loading && !error && zile.length === 0 && (
@@ -349,11 +359,15 @@ function CalendarVizualTab() {
   const [error, setError] = useState<string | null>(null)
   const [retryToken, setRetryToken] = useState(0)
 
+  function retry() {
+    setError(null)
+    setLoading(true)
+    setRetryToken(token => token + 1)
+  }
+
   useEffect(() => {
     let cancelled = false
     const controller = new AbortController()
-    setLoading(true)
-    setError(null)
 
     async function load() {
       try {
@@ -404,7 +418,7 @@ function CalendarVizualTab() {
       {loading && <SkeletonCards />}
 
       {!loading && error && (
-        <ErrorState message={error} onRetry={() => setRetryToken(t => t + 1)} />
+        <ErrorState message={error} onRetry={retry} />
       )}
 
       {!loading && !error && (
@@ -506,11 +520,15 @@ function PuntiTab() {
   const [retryToken, setRetryToken] = useState(0)
   const [filtruZile, setFiltruZile] = useState<number | null>(null)
 
+  function retry() {
+    setError(null)
+    setLoading(true)
+    setRetryToken(token => token + 1)
+  }
+
   useEffect(() => {
     let cancelled = false
     const controller = new AbortController()
-    setLoading(true)
-    setError(null)
 
     async function load() {
       try {
@@ -568,7 +586,7 @@ function PuntiTab() {
       {loading && <SkeletonCards />}
 
       {!loading && error && (
-        <ErrorState message={error} onRetry={() => setRetryToken(t => t + 1)} />
+        <ErrorState message={error} onRetry={retry} />
       )}
 
       {!loading && !error && punti.length === 0 && (

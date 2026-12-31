@@ -45,12 +45,12 @@ function FinancialYearSection({ an, sursa, caen, values, fields }: CompanyFinanc
 
 export function DateFinanciarePage() {
   const [searchParams] = useSearchParams()
-  const initialCui = searchParams.get('cui') ?? ''
+  const [initialCui] = useState(() => searchParams.get('cui') ?? '')
 
   const [cui, setCui] = useState(initialCui)
   const [anStart, setAnStart] = useState(DEFAULT_AN_START)
   const [anEnd, setAnEnd] = useState(DEFAULT_AN_END)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(Boolean(initialCui))
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<CompanyFinancialsData | null>(null)
   const abortRef = useRef<AbortController | null>(null)
@@ -84,11 +84,28 @@ export function DateFinanciarePage() {
   useEffect(() => () => abortRef.current?.abort(), [])
 
   useEffect(() => {
-    if (initialCui) {
-      void fetchFinancials(initialCui, anStart, anEnd)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    if (!initialCui) return
+    const controller = new AbortController()
+    abortRef.current = controller
+    const start = parseInt(DEFAULT_AN_START.trim(), 10)
+    const end = parseInt(DEFAULT_AN_END.trim(), 10)
+    getCompanyFinancials(initialCui, {
+      anStart: Number.isFinite(start) ? start : undefined,
+      anEnd: Number.isFinite(end) ? end : undefined,
+    }, controller.signal)
+      .then(data => {
+        if (!controller.signal.aborted) setResult(data)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setError('Nu s-au putut obÈ›ine datele financiare. VerificÄƒ CUI-ul È™i Ã®ncearcÄƒ din nou.')
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [initialCui])
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()

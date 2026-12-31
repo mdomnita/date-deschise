@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import logo from '../assets/logo.png'
 
@@ -36,10 +36,9 @@ function NavItem({ to, label, exact, onClick }: { to: string; label: string; exa
 }
 
 export function Navbar() {
-  const [open, setOpen] = useState(false)
+  const [openPathname, setOpenPathname] = useState<string | null>(null)
   const location = useLocation()
-
-  useEffect(() => setOpen(false), [location.pathname])
+  const open = openPathname === location.pathname
 
   return (
     <header id="navbar" className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
@@ -66,7 +65,7 @@ export function Navbar() {
         <button
           id="navbar-hamburger"
           className="flex items-center rounded-lg p-2 text-gray-500 hover:bg-gray-100 sm:hidden"
-          onClick={() => setOpen(v => !v)}
+          onClick={() => setOpenPathname(open ? null : location.pathname)}
           aria-label={open ? 'Închide meniul' : 'Deschide meniul'}
           aria-expanded={open}
           aria-controls="navbar-mobile-links"
@@ -94,7 +93,7 @@ export function Navbar() {
                 to={l.to}
                 label={l.label}
                 exact={l.exact}
-                onClick={() => setOpen(false)}
+                onClick={() => setOpenPathname(null)}
               />
             </li>
           ))}

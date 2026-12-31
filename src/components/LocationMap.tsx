@@ -76,7 +76,7 @@ export function LocationMap({ pins, loading, mapId, autoOpenPopup }: LocationMap
       map.remove()
       mapRef.current = null
     }
-  }, [])
+  }, [apiKey])
 
   useEffect(() => {
     const map = mapRef.current

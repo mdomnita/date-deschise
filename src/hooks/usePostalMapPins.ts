@@ -4,19 +4,21 @@ import { buildRuleLabel } from '../lib/postalFormat'
 import type { CodPostalEntry } from '../types/postal'
 import type { NotFoundEntry, PostalPin } from '../types/postalMap'
 
+const EMPTY_PINS: PostalPin[] = []
+const EMPTY_NOT_FOUND: NotFoundEntry[] = []
+
 export function usePostalMapPins(entries: CodPostalEntry[] | null, limit = 10) {
   const abortRef = useRef<AbortController | null>(null)
   const [pins, setPins] = useState<PostalPin[]>([])
   const [notFound, setNotFound] = useState<NotFoundEntry[]>([])
-  const [geocoding, setGeocoding] = useState(false)
+  const [completedInput, setCompletedInput] = useState<{ entries: CodPostalEntry[]; limit: number } | null>(null)
+  const geocoding = Boolean(entries?.length)
+    && (completedInput?.entries !== entries || completedInput?.limit !== limit)
 
   useEffect(() => {
     abortRef.current?.abort()
 
     if (!entries || entries.length === 0) {
-      setPins([])
-      setNotFound([])
-      setGeocoding(false)
       return
     }
 
@@ -24,7 +26,6 @@ export function usePostalMapPins(entries: CodPostalEntry[] | null, limit = 10) {
     abortRef.current = controller
     const subset = entries.slice(0, limit)
 
-    setGeocoding(true)
     ;(async () => {
       const newPins: PostalPin[] = []
       const newNotFound: NotFoundEntry[] = []
@@ -53,7 +54,7 @@ export function usePostalMapPins(entries: CodPostalEntry[] | null, limit = 10) {
       if (!controller.signal.aborted) {
         setPins(newPins)
         setNotFound(newNotFound)
-        setGeocoding(false)
+        setCompletedInput({ entries, limit })
       }
     })()
 
@@ -61,9 +62,9 @@ export function usePostalMapPins(entries: CodPostalEntry[] | null, limit = 10) {
   }, [entries, limit])
 
   return {
-    pins,
-    notFound,
-    geocoding,
+    pins: entries?.length ? pins : EMPTY_PINS,
+    notFound: entries?.length ? notFound : EMPTY_NOT_FOUND,
+    geocoding: Boolean(entries?.length) && geocoding,
     truncatedCount: Math.max(0, (entries?.length ?? 0) - limit),
   }
 }

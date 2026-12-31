@@ -31,7 +31,8 @@ const StarIcon = ({ filled }: { filled: boolean }) => (
 
 export function CAENSearchBar({ value, onChange, suggestions = [], onSelectSuggestion }: Props) {
   const [open, setOpen] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(-1)
+  const [activeSuggestion, setActiveSuggestion] = useState({ suggestions, index: -1 })
+  const activeIndex = activeSuggestion.suggestions === suggestions ? activeSuggestion.index : -1
   const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -41,9 +42,9 @@ export function CAENSearchBar({ value, onChange, suggestions = [], onSelectSugge
     (entry: CAENEntry) => {
       onSelectSuggestion?.(entry)
       setOpen(false)
-      setActiveIndex(-1)
+      setActiveSuggestion({ suggestions, index: -1 })
     },
-    [onSelectSuggestion],
+    [onSelectSuggestion, suggestions],
   )
 
   // Close on outside click
@@ -51,31 +52,28 @@ export function CAENSearchBar({ value, onChange, suggestions = [], onSelectSugge
     function handler(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false)
-        setActiveIndex(-1)
+        setActiveSuggestion(current => ({ ...current, index: -1 }))
       }
     }
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  // Reset active index when suggestions change
-  useEffect(() => setActiveIndex(-1), [suggestions])
-
   function handleKeyDown(e: React.KeyboardEvent) {
     if (!showDropdown) return
 
     if (e.key === 'ArrowDown') {
       e.preventDefault()
-      setActiveIndex(i => Math.min(i + 1, suggestions.length - 1))
+      setActiveSuggestion({ suggestions, index: Math.min(activeIndex + 1, suggestions.length - 1) })
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
-      setActiveIndex(i => Math.max(i - 1, 0))
+      setActiveSuggestion({ suggestions, index: Math.max(activeIndex - 1, 0) })
     } else if (e.key === 'Enter' && activeIndex >= 0) {
       e.preventDefault()
       select(suggestions[activeIndex])
     } else if (e.key === 'Escape') {
       setOpen(false)
-      setActiveIndex(-1)
+      setActiveSuggestion({ suggestions, index: -1 })
       inputRef.current?.blur()
     }
   }

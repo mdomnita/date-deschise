@@ -207,8 +207,11 @@ function CompanyDetail({ company }: { company: CompanyOut }) {
 
 export function FirmePage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const initialMode: SearchMode = searchParams.get('mod') === 'cui' ? 'cui' : 'name'
-  const initialQuery = searchParams.get('q') ?? ''
+  const [initialSearch] = useState(() => ({
+    mode: (searchParams.get('mod') === 'cui' ? 'cui' : 'name') as SearchMode,
+    query: searchParams.get('q') ?? '',
+  }))
+  const { mode: initialMode, query: initialQuery } = initialSearch
 
   const [mode, setMode] = useState<SearchMode>(initialMode)
   const [query, setQuery] = useState(initialQuery)
@@ -220,7 +223,10 @@ export function FirmePage() {
   const [autocompleteOpen, setAutocompleteOpen] = useState(false)
   const [autocompleteActiveIndex, setAutocompleteActiveIndex] = useState(-1)
   const [notFound, setNotFound] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(() => {
+    const query = initialQuery.trim()
+    return Boolean(query) && (initialMode === 'cui' || query.length >= 3)
+  })
   const [error, setError] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const autocompleteAbortRef = useRef<AbortController | null>(null)
@@ -360,12 +366,31 @@ export function FirmePage() {
 
   useEffect(() => {
     const q = initialQuery.trim()
-    if (!q) return
-    if (initialMode === 'name' && q.length < 3) return
+    if (!q || (initialMode === 'name' && q.length < 3)) return
 
-    void runSearch(q, initialMode)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    const controller = new AbortController()
+    abortRef.current = controller
+    const request = initialMode === 'cui'
+      ? getCompanie(q, controller.signal).then(data => {
+          if (!controller.signal.aborted) setCompany(data)
+        })
+      : searchCompanii(q, 10, controller.signal).then(({ results: searchResults }) => {
+          if (controller.signal.aborted) return
+          if (searchResults.length === 0) setNotFound(true)
+          else setResults(searchResults)
+        })
+    request
+      .catch(err => {
+        if (controller.signal.aborted || !(err instanceof Error) || err.name === 'AbortError') return
+        setError(initialMode === 'cui'
+          ? 'Firma cu acest CUI nu a fost gÄƒsitÄƒ sau a apÄƒrut o eroare.'
+          : 'A apÄƒrut o eroare la cÄƒutare. ÃŽncearcÄƒ din nou.')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [initialMode, initialQuery])
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault()

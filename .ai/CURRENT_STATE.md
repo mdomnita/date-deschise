@@ -14,4 +14,8 @@ Verified from the repository source and configuration on 2026-12-31.
 - Initial tests cover the shared request utility, CAEN service URL/signal handling, CAEN result-card rendering/favorite interaction, and CAEN/SIRUTA favorite persistence behavior including unavailable storage. Service fetches are mocked.
 - `docs/refactoring-plan.md` records the Phase 3 architecture audit and distinguishes the implemented favorite reliability fix from deferred proposals.
 - Postal map hook tests cover sequential mapping, candidate coordinate reuse, limits, not-found/error handling, cancellation on replacement/unmount, and ArcGIS response parsing without external requests.
+- ESLint passes with zero errors and zero warnings after derived state and request lifecycle remediation; no lint suppressions were introduced.
+- UI tests cover CAEN suggestion reset, mobile navigation close on route change, initial URL-driven CAEN/company requests, exchange-chart request cancellation, currency triggers, and holiday loading/retry.
 - Dependencies are managed through `package.json` and `package-lock.json`.
+- Playwright E2E uses a separate `playwright.config.ts`, Chromium, and production Vite preview. Initial browser workflows cover CAEN search, SIRUTA search, and navigation/history; API responses are intercepted at `https://mock-api.test/api`.
+- Playwright CI integration is deferred: local Windows runs reported all three cases passing but did not exit after the tests, so stable process shutdown is not yet verified.

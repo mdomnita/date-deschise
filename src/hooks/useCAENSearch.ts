@@ -13,6 +13,7 @@ interface SearchState {
 }
 
 export function useCAENSearch(query: string) {
+  const trimmed = query.trim()
   const [state, setState] = useState<SearchState>({
     results: [],
     total: 0,
@@ -42,11 +43,8 @@ export function useCAENSearch(query: string) {
   }, [])
 
   useEffect(() => {
-    const trimmed = query.trim()
-
     if (!trimmed) {
       abortRef.current?.abort()
-      setState({ results: [], total: 0, loading: false, error: null })
       return
     }
 
@@ -57,7 +55,7 @@ export function useCAENSearch(query: string) {
       if (timerRef.current) clearTimeout(timerRef.current)
       abortRef.current?.abort()
     }
-  }, [query, run])
+  }, [query, run, trimmed])
 
-  return state
+  return trimmed ? state : { results: [], total: 0, loading: false, error: null }
 }
